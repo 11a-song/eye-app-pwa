@@ -1,0 +1,9 @@
+# Safety when a dashboard command explicitly selects the repository root.
+archive/
+.tmp/
+.git/
+android/
+supabase/
+sql/
+tests/
+pic/

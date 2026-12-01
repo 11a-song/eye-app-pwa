@@ -1,0 +1,6 @@
+{
+  "name":"jeileye-doctor-schedule",
+  "version":"0.1.0",
+  "private":true,
+  "scripts":{"start":"node scripts/serve.cjs","dev":"node scripts/serve.cjs","test":"node tests/project.cjs"}
+}

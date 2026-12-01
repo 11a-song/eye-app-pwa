@@ -1,4 +1,16 @@
-# 연세제일안과 모바일 PWA
+# 연세제일안과 원장별 진료일정
+
+**2026-12-01 현재 배포 대상은 `projects/doctor-schedule/`입니다.** 기존 전체 홈페이지는 `archive/whole-site-2026-12-01/`에 보관했으며 별도 재작업 지시 전까지 수정·배포하지 않습니다.
+
+- [현재 프로젝트 안내](projects/doctor-schedule/README.md)
+- [배포 및 보관 구성](DEPLOYMENT.md)
+- `npm run build`: 일정 전용 화면과 공용 관리자를 `public/`에 생성
+- `npm test`: 일정·관리자·보관본 검증
+- `npm start`: 일정 전용 로컬 서버
+
+아래는 이전 전체 앱의 참고 설명이며, 현재 배포 범위를 나타내지 않습니다.
+
+## 이전 전체 앱 설명
 
 HTML, CSS, JavaScript로 구성한 모바일 안내 앱입니다. 외부 패키지 설치나 빌드 없이 실행합니다.
 
