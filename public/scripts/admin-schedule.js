@@ -4,6 +4,7 @@
   const make=(tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node;};
   function valueLabel(key,field,row,doctors){
     const value=row[field.key];
+    if(field.key==='period')return window.ClinicAdminModel.scheduleLabel(row);
     if(field.key==='weekday')return weekdays[value]+'요일';
     if(field.type==='doctor')return doctors.find(doctor=>String(doctor.id)===String(value))?.name||'원장 정보 확인 필요';
     if(field.key==='end_time'){
@@ -44,7 +45,7 @@
             details.append(make('summary',name+' · '+items.length+'개 일정'));
             const list=make('div',undefined,'schedule-weekly-list');
             for(const row of items.slice().sort((a,b)=>Number(a.weekday)-Number(b.weekday))){
-              const week=Number(row.weekday)===6?' · '+({all:'매주 토요일',first_third:'첫째·셋째 토요일',second_fourth:'둘째·넷째 토요일'}[row.saturday_weeks||'all']||'토요일'):'',period=row.period==='morning'?'오전':'종일 · '+valueLabel(key,{key:'end_time'},row,doctors);
+              const week=Number(row.weekday)===6?' · '+({all:'매주 토요일',first_third:'첫째·셋째 토요일',second_fourth:'둘째·넷째 토요일'}[row.saturday_weeks||'all']||'토요일'):'',period=window.ClinicAdminModel.scheduleLabel(row);
               const line=make('div',undefined,'schedule-weekly-row');line.append(make('span',weekdays[row.weekday]+'요일'+week+' · '+period),editButton(row,name+' '+weekdays[row.weekday]+'요일 일정'));list.append(line);
             }
             details.append(list);contents.append(details);
@@ -53,7 +54,7 @@
         }
         const scroll=make('div',undefined,'schedule-table-scroll');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label',def.title+' 표');
         const table=make('table',undefined,'schedule-admin-table');table.append(make('caption',def.title,'sr-only'));
-        const fields=def.fields.filter(field=>field.key!=='initial'),head=make('thead'),headRow=make('tr');
+        const fields=def.fields.filter(field=>field.key!=='initial'&&field.type!=='hidden'),head=make('thead'),headRow=make('tr');
         for(const field of fields){const th=make('th',field.label);th.scope='col';headRow.append(th);}
         const actionHead=make('th','작업');actionHead.scope='col';headRow.append(actionHead);head.append(headRow);table.append(head);
         const body=make('tbody');

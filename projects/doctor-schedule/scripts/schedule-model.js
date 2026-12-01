@@ -21,12 +21,17 @@
     });
     return weekly.concat(specific).filter(row => (!doctorId || row.doctorId === doctorId) && !closuresOn(data, date, row.doctorId).length);
   }
-  function workHours(entry, date) {
+  function workHours(entry, date, clinicHours=[]) {
     const holiday = (window.holidayData?.dates || {})[date] || '';
     const substitute = holiday.includes('대체공휴일');
     const morning = !substitute && (Boolean(holiday) || entry.period === 'morning');
     const saturday = new Date(date + 'T12:00:00').getDay() === 6;
     const end = substitute ? '19:00' : entry.endTime || (saturday ? '17:00' : '19:00');
+    if(entry.period==='afternoon'){
+      const lunchEnd=clinicHours.find(row=>row.id==='lunch')?.end_time;
+      const start=/^\d{2}:\d{2}(:\d{2})?$/.test(lunchEnd||'')?lunchEnd.slice(0,5):'14:00';
+      return {label:'오후',hours:`${start} ~ ${end.slice(0,5)==='17:00'?'17:00':'19:00'}`};
+    }
     return { label: morning ? '오전' : '종일', hours: morning ? '08:30 ~ 13:00' : end.slice(0, 5) === '17:00' ? '08:30 ~ 17:00' : '08:30 ~ 19:00' };
   }
   window.ClinicSchedule = { entries, closuresOn, workHours };

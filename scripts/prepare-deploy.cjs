@@ -5,7 +5,7 @@ function files(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(entr
 const wanted=new Map();
 for(const file of files(source)){
   const relative=path.relative(source,file).split(path.sep).join('/');
-  if(relative.startsWith('assets/')||relative.startsWith('scripts/')&&relative!=='scripts/serve.cjs'||['index.html','app.js','config.js','styles.css','fonts.css','schedule.css','typography.css','sw.js','manifest.webmanifest'].includes(relative))wanted.set(relative,file);
+  if(relative.startsWith('assets/')||relative.startsWith('scripts/')&&relative!=='scripts/serve.cjs'||['index.html','app.js','config.js','styles.css','fonts.css','schedule.css','typography.css','bottom-sheet.css','calendar-labels.css','timetable.css','sw.js','manifest.webmanifest'].includes(relative))wanted.set(relative,file);
 }
 // Keep the one existing protected admin, its client library, and the data-safe recovery page.
 for(const file of ['admin.html','admin.css','admin-schedule.css','scripts/admin.js','scripts/admin-model.js','scripts/admin-store.js','scripts/admin-schedule.js','assets/vendor/supabase-2.119.0.js','recover.html'])wanted.set(file,path.join(root,file));

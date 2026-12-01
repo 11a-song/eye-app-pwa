@@ -33,7 +33,7 @@ assert.equal(tags(cards[0],'img').length,0,'unsafe photo URL excluded');
 assert.match(text(cards[1]),/테스트 원장 · 2개 일정/);
 assert.ok(text(cards[1]).indexOf('월요일')<text(cards[1]).indexOf('토요일'),'weekly entries sorted');
 assert.match(text(cards[1]),/첫째·셋째 토요일/);
-assert.match(text(cards[1]),/오후 5:00까지/);
+assert.match(text(cards[1]),/오후 5시까지/);
 tags(cards[1],'button').find(node=>node.textContent==='편집').onclick();
 assert.equal(edits[0][0],'weekly');assert.equal(edits[0][1].id,12);
 tags(cards[2],'button')[0].onclick();assert.deepEqual(edits[1],['dates',null]);
@@ -62,11 +62,22 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   tags(weekly,'button').find(node=>node.attrs['aria-label']?.includes('토요일')).onclick();
   assert.equal(get('#editor').open,true);
   const fields=get('#editor-form').elements;
+  assert.equal(tags(fields.namedItem('period'),'option').length,4,'one selector offers four schedule modes');
   assert.equal(fields.namedItem('end_time').value,'17:00','database time seconds normalized for select');
   for(const [key,value] of Object.entries({doctor_id:'1',weekday:'6',period:'full',end_time:'17:00',saturday_weeks:'first_third'}))fields.namedItem(key).value=value;
   await get('#editor-form').events.submit({preventDefault(){}});
   assert.equal(saved.length,1);assert.equal(saved[0].key,'weekly','grouped view saves to selected table');assert.equal(saved[0].row.id,11);
   assert.ok(tags(get('#records'),'button').some(node=>!node.disabled),'controls reenabled after save');
+  const adminModel=context.window.ClinicAdminModel;
+  for(const [mode,period,end]of [['morning','morning','13:00'],['afternoon','afternoon','19:00'],['until_five','full','17:00'],['full','full','19:00']]){
+    const value=adminModel.payload(definitions.weekly,{doctor_id:1,weekday:1,period:mode,end_time:'tampered',saturday_weeks:'all'});
+    assert.equal(value.period,period);assert.equal(value.end_time,end,'four modes normalize their own closing times');
+  }
+  assert.equal(adminModel.payload(definitions.weekly,{doctor_id:1,weekday:6,period:'full',saturday_weeks:'all'}).end_time,'17:00','Saturday full means 5pm');
+  assert.equal(adminModel.payload(definitions.dates,{doctor_id:1,schedule_date:'2026-12-05',period:'full'}).end_time,'17:00');
+  assert.equal(adminModel.payload(definitions.dates,{doctor_id:1,schedule_date:'2026-12-07',period:'full'}).end_time,'19:00');
+  assert.equal(adminModel.scheduleMode({weekday:1,period:'full',end_time:'17:00:00'}),'until_five','existing weekday 5pm entries reopen correctly');
+  assert.equal(adminModel.scheduleMode({weekday:6,period:'full',end_time:'17:00:00'}),'full','existing Saturday 5pm remains full');
   const dates=descendants(get('#records')).find(node=>node.dataset.scheduleSection==='dates');tags(dates,'button').find(node=>node.textContent==='편집').onclick();
   assert.equal(fields.namedItem('end_time').value,'19:00');
   fields.namedItem('period').value='morning';get('#editor-fields').onchange({target:fields.namedItem('period')});

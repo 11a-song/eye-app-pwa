@@ -1,23 +1,28 @@
 function schedule() {
-  return `<div class="guide-sticky-header schedule-sticky-header"><header class="guide-topbar"><a class="guide-home-logo" href="#/" aria-label="연세제일안과 홈"><img src="${escapeHtml(safeContentUrl(window.clinicContent?.settings?.logo_url)||'assets/logo.svg')}" alt="연세제일안과" width="140" height="25"></a><h1>${t('원장별 진료 일정')}</h1></header></div><section class="schedule-calendar-card"><div class="calendar-head"><button class="icon-button" data-month="-1" aria-label="이전 달">${icon('back')}</button><strong id="month-label"></strong><button class="icon-button" data-month="1" aria-label="다음 달">${icon('arrow')}</button></div><div class="doctor-filters" id="doctor-filters" role="group" aria-label="원장별 일정 필터"></div><div class="calendar-key"><span><i class="legend-full"></i>종일 진료(5시/7시)</span><span><i class="legend-morning"></i>오전 진료</span></div><p class="schedule-select-hint">날짜를 선택하세요.</p><div class="calendar" id="calendar" aria-label="날짜 선택"></div><p class="schedule-calendar-notice">휴진 일정은 최대한 신속히 안내드리고 있으나, 갑작스러운 사정으로 변경될 수 있으니 내원전 다시 한번 확인 부탁드립니다.</p></section><section class="schedule-day-panel"><p class="section-label">선택한 날짜의 일정</p><h2 id="selected-label"></h2><div id="schedule-detail" aria-live="polite"></div></section><section class="schedule-hours-panel"><h2>병원 진료시간</h2><dl class="schedule-hours-list" id="schedule-hours"></dl></section>`;
+  return `<section class="schedule-calendar-card"><div class="calendar-head"><button class="icon-button" data-month="-1" aria-label="이전 달">${icon('back')}</button><strong id="month-label"></strong><button class="icon-button" data-month="1" aria-label="다음 달">${icon('arrow')}</button></div><div class="calendar" id="calendar" aria-label="날짜 선택"></div><p class="schedule-calendar-notice">휴진 일정은 최대한 신속히 안내드리고 있으나, 갑작스러운 사정으로 변경될 수 있으니 내원전 다시 한번 확인 부탁드립니다.</p><div class="doctor-filters calendar-doctor-filters" id="doctor-filters" role="group" aria-label="원장별 일정 선택"></div><section id="doctor-timetables" class="doctor-timetables" aria-label="원장별 정기 진료시간표" hidden></section></section><section class="schedule-hours-panel"><h2>병원 진료시간</h2><dl class="schedule-hours-list" id="schedule-hours"></dl></section><aside class="schedule-day-panel schedule-bottom-sheet" data-expanded="false" aria-label="선택한 날짜의 일정"><header class="schedule-sheet-header"><button class="schedule-sheet-toggle" data-sheet-toggle type="button" aria-expanded="false" aria-controls="schedule-sheet-body" disabled><span class="schedule-sheet-handle" aria-hidden="true"></span><span id="sheet-prompt">날짜를 선택하면 진료 일정이 표시됩니다.</span><strong id="selected-label" hidden></strong></button><button type="button" class="schedule-sheet-close" data-sheet-close aria-label="일정 접기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header><div class="schedule-sheet-body" id="schedule-sheet-body" inert><div id="schedule-detail" aria-live="polite"></div></div></aside>`;
 }
-function scheduleOptions() {
-  const button = (id,label,cls='',style='') => `<button type="button" class="doctor-filter ${cls}" style="${style}" data-schedule-doctor="${escapeHtml(id)}" aria-pressed="${scheduleDoctor===id}">${escapeHtml(label)}</button>`;
-  return '<div class="schedule-filter-status">' + button('','전체','all-filter') + button('__closed','휴진','closure-filter') + '</div><div class="schedule-filter-doctors">' + scheduleData.doctors.map(doctor=>button(doctor.id,doctor.name.replace(/\s*원장\s*$/,''),'',`--doctor-color:${doctorColor(doctor)}`)).join('') + '</div>';
+function renderDoctorFilters(){
+  const name=doctor=>doctor.name.replace(/\s*원장\s*$/,'').trim();
+  const button=(id,label,color)=>`<button type="button" class="doctor-filter ${id?'':'all-filter'}" data-schedule-doctor="${escapeHtml(id)}" ${color?`style="--doctor-color:${color}"`:''} aria-pressed="${scheduleDoctor===id}">${escapeHtml(label)}</button>`;
+  const html=button('','전체')+orderedScheduleDoctors().map(doctor=>button(doctor.id,name(doctor),doctorColor(doctor))).join('');
+  const filters=$('#doctor-filters');if(filters.innerHTML!==html)filters.innerHTML=html;
 }
 async function loadSchedules(force = false) {
   if (scheduleRequest) return scheduleRequest;
   if (!force && scheduleState === 'ready' && Date.now() - scheduleLoadedAt < 60000) return;
-  scheduleState = 'loading';
-  if (currentRoute === 'schedule') calendar();
+  // Keep the loaded calendar in place during background refreshes.
+  if(scheduleState!=='ready'){
+    scheduleState = 'loading';
+    if (currentRoute === 'schedule') calendar();
+  }
   const generation = scheduleGeneration;
   scheduleRequest = (async () => {
     try {
       const data = await window.loadDoctorScheduleData();
       if (generation !== scheduleGeneration) return;
       scheduleData = data;
+      if(scheduleDoctor&&!data.doctors.some(doctor=>doctor.id===scheduleDoctor))scheduleDoctor=null;
       scheduleState = 'ready'; scheduleLoadedAt = Date.now();
-      if (scheduleDoctor && scheduleDoctor !== '__closed' && !scheduleData.doctors.some(doctor => doctor.id === scheduleDoctor)) scheduleDoctor = '';
     } catch {
       if (generation !== scheduleGeneration) return;
       scheduleState = 'error';
@@ -25,7 +30,7 @@ async function loadSchedules(force = false) {
     } finally {
       if (generation === scheduleGeneration) {
         scheduleRequest = null;
-        if (currentRoute === 'schedule') calendar();
+        if (currentRoute === 'schedule') calendar();
       }
     }
   })();
@@ -35,9 +40,8 @@ function doctorColor(doctor) {
   const colors = {blue:'#2d83f5',amber:'#c48a25',teal:'#22a396',purple:'#9070c8'};
   return /^#[0-9a-f]{6}$/i.test(doctor?.color || '') ? doctor.color : colors[doctor?.color] || colors.blue;
 }
-function selectedSchedule(date) {
-  const filter = scheduleDoctor === '__closed' ? '' : scheduleDoctor;
-  return { entries: scheduleDoctor === '__closed' ? [] : window.ClinicSchedule.entries(scheduleData,date,filter), closures: window.ClinicSchedule.closuresOn(scheduleData,date,filter) };
+function selectedSchedule(date,doctorId='') {
+  return { entries: window.ClinicSchedule.entries(scheduleData,date,doctorId), closures: window.ClinicSchedule.closuresOn(scheduleData,date,doctorId) };
 }
 function renderScheduleDetail() {
   const detail = $('#schedule-detail');
@@ -50,15 +54,15 @@ function renderScheduleDetail() {
   const doctorById = id => scheduleData.doctors.find(doctor => doctor.id === id);
   const heading = (doctor,closed,label) => {
     const photo = safeContentUrl(doctor?.photoUrl) || 'assets/doctor-placeholder.svg';
-    return `<div class="schedule-doctor"><img class="schedule-portrait" src="${escapeHtml(photo)}" alt="" style="--doctor-color:${doctorColor(doctor)}"><strong>${escapeHtml((doctor?.name || '의료진').replace(/\s*원장\s*$/,''))}</strong><span class="doctor-title">원장</span><span class="period-tag ${closed?'closed-tag':label==='오전'?'morning-tag':''}">${label}</span></div>`;
+    return `<div class="schedule-doctor"><img class="schedule-portrait" src="${escapeHtml(photo)}" alt="" style="--doctor-color:${doctorColor(doctor)}"><strong>${escapeHtml((doctor?.name || '의료진').replace(/\s*원장\s*$/,''))}</strong><span class="doctor-title">원장</span><span class="period-tag ${closed?'closed-tag':label==='오전'?'morning-tag':label==='오후'?'afternoon-tag':''}">${label}</span></div>`;
   };
   detail.innerHTML = day.closures.map(closure => `<article class="schedule-entry">${heading(doctorById(closure.doctorId),true,'휴진')}<p class="schedule-time closure-time"><span>| 휴진일 |</span> <strong>${formatClosureDates(closure)}</strong></p></article>`).join('') + day.entries.map(entry => {
-    const work = window.ClinicSchedule.workHours(entry,date);
+    const work = window.ClinicSchedule.workHours(entry,date,scheduleData.clinicHours);
     return `<article class="schedule-entry">${heading(doctorById(entry.doctorId),false,work.label)}<p class="schedule-time"><span>| 진료시간 |</span> <strong>${work.hours.split(' ~ ').map(formatClinicTime).join(' ~ ')}</strong></p></article>`;
   }).join('');
   const holiday = window.holidayData?.dates?.[date];
   if (holiday) detail.innerHTML = `<p class="holiday-notice">${escapeHtml(holiday)}${holiday.includes('대체공휴일')?' · 정상 진료':''}</p>` + detail.innerHTML;
-  if (!day.closures.length && !day.entries.length) detail.innerHTML += `<div class="empty"><p>${!scheduleData.doctors.length?'등록된 원장 정보가 없습니다.':scheduleDoctor==='__closed'?'선택한 날짜에는 휴진 일정이 없습니다.':'등록된 일정이 없습니다.<br>일정 미등록은 휴진을 의미하지 않습니다.'}</p></div>`;
+  if (!day.closures.length && !day.entries.length) detail.innerHTML += `<div class="empty"><p>${!scheduleData.doctors.length?'등록된 원장 정보가 없습니다.':'등록된 일정이 없습니다.<br>일정 미등록은 휴진을 의미하지 않습니다.'}</p></div>`;
 }
 function formatClinicTime(value) {
   const [hour,minute] = String(value).split(':').map(Number);
@@ -85,14 +89,15 @@ function renderScheduleHours() {
 }
 function calendar() {
   const year = calendarMonth.getFullYear(), month = calendarMonth.getMonth();
-  $('#doctor-filters').innerHTML = scheduleOptions();
+  renderDoctorFilters();
+  renderWeeklyTimetables();
   renderScheduleHours();
   $('#month-label').textContent = new Intl.DateTimeFormat(language === 'ko' ? 'ko-KR' : language === 'zh' ? 'zh-CN' : 'en-US',{year:'numeric',month:'long'}).format(calendarMonth);
   const weekdays = language === 'en' ? ['S','M','T','W','T','F','S'] : language === 'zh' ? ['日','一','二','三','四','五','六'] : ['일','월','화','수','목','금','토'];
   let html = `<div class="calendar-weekdays">${weekdays.map(day => `<span class="weekday">${day}</span>`).join('')}</div>`;
   const firstDay=new Date(year,month,1).getDay(),days=new Date(year,month+1,0).getDate();
   const weeks=Math.ceil((firstDay+days)/7),start=scheduleDateKey(new Date(year,month,1)),end=scheduleDateKey(new Date(year,month+1,0));
-  const monthClosures=scheduleState==='ready'?scheduleData.closures.filter(row=>row.startDate<=end&&row.endDate>=start&&(!scheduleDoctor||scheduleDoctor==='__closed'||row.doctorId===scheduleDoctor)):[];
+  const monthClosures=scheduleState==='ready'?scheduleData.closures.filter(row=>row.startDate<=end&&row.endDate>=start):[];
   const segments=monthClosures.map(closure=>{
     const from=closure.startDate<start?1:Number(closure.startDate.slice(-2)),to=closure.endDate>end?days:Number(closure.endDate.slice(-2));
     const list=[];
@@ -105,20 +110,18 @@ function calendar() {
   });
   for(let week=0;week<weeks;week++){
     const weekStart=week*7-firstDay+1;
-    let cells='';
+    let cells='',workCells='';
     for(let column=0;column<7;column++){
     const day=weekStart+column;
     if(day<1||day>days){cells+=`<span class="calendar-outside" aria-hidden="true">${new Date(year,month,day).getDate()}</span>`;continue;}
     const date = new Date(year,month,day), selected = todayKey(date) === todayKey(selectedDate);
     const isToday = todayKey(date) === todayKey(new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'})));
     const key = scheduleDateKey(date);
-    const state = scheduleState==='ready' ? selectedSchedule(key) : {entries:[],closures:[]};
-    const dots = state.entries.map(entry=>{
-      const morning=window.ClinicSchedule.workHours(entry,key).label==='오전';
-      return `<i class="${morning?'morning-dot':'full-dot'}" style="--doctor-color:${doctorColor(scheduleData.doctors.find(doctor=>doctor.id===entry.doctorId))}"></i>`;
-    }).join('');
+    const state = scheduleState==='ready' ? selectedSchedule(key,scheduleDoctor) : {entries:[],closures:[]};
+    const work=scheduleDoctor!==null?state.entries.map(entry=>calendarWorkMarker(entry,key,scheduleDoctor!=='')).join(''):'';
     const holiday = window.holidayData?.dates?.[key];
-    cells += `<button data-day="${day}" class="${date.getDay()===0 || holiday?'sun':date.getDay()===6?'sat':''} ${selected?'selected':''} ${isToday?'today':''}" ${isToday?'aria-current="date"':''} aria-label="${year}년 ${month+1}월 ${day}일${holiday?' '+escapeHtml(holiday):''}${state.entries.length?' 진료 '+state.entries.length+'명':''}${state.closures.length?' 휴진 '+state.closures.length+'명':''}" aria-pressed="${selected}">${isToday?'<small class="today-label">오늘</small>':''}<span class="day-number">${day}</span><span class="day-dots" aria-hidden="true">${dots}</span></button>`;
+    cells += `<button data-day="${day}" class="${date.getDay()===0 || holiday?'sun':date.getDay()===6?'sat':''} ${selected?'selected':''} ${isToday?'today':''}" ${isToday?'aria-current="date"':''} aria-label="${year}년 ${month+1}월 ${day}일${holiday?' '+escapeHtml(holiday):''}${state.entries.length?' 진료 '+state.entries.length+'명':''}${state.closures.length?' 휴진 '+state.closures.length+'명':''}" aria-pressed="${selected}">${isToday?'<small class="today-label">오늘</small>':''}<span class="day-number">${day}</span>${holiday?`<small class="calendar-holiday-name">${escapeHtml(holiday)}</small>`:''}</button>`;
+    if(scheduleDoctor!==null)workCells+=`<div class="calendar-day-caption calendar-work-cell ${scheduleDoctor===''?'all-doctor-dots':''}" style="grid-column:${column+1}">${work}</div>`;
     }
     const lanes=[];let bands='';
     for(const segment of segments){
@@ -130,7 +133,7 @@ function calendar() {
       const description=`${doctor?.name||closure.doctorName} 휴진 ${closure.startDate} ~ ${closure.endDate}`;
       bands+=`<button class="closure-band ${part.from===Number(closure.startDate.slice(8))?'band-start':''} ${part.to===Number(closure.endDate.slice(8))?'band-end':''}" style="grid-column:${part.start}/${part.end+1};grid-row:${lane+2}" data-day="${part.from}" aria-label="${escapeHtml(description)}" title="${escapeHtml(description)}">${segment.longest===part?escapeHtml(label):'&nbsp;'}</button>`;
     }
-    html+=`<div class="calendar-week">${cells}${bands}</div>`;
+    html+=`<div class="calendar-week" style="--calendar-work-row:${lanes.length+2}">${cells}${bands}${workCells}</div>`;
   }
   $('#calendar').innerHTML = html;
   $('#selected-label').textContent = new Intl.DateTimeFormat(language === 'ko' ? 'ko-KR' : language === 'zh' ? 'zh-CN' : 'en-US',{month:'long',day:'numeric',weekday:'short'}).format(selectedDate);

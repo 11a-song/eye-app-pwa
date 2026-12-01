@@ -2,13 +2,14 @@
   'use strict';
   const f=(key,label,type='text',options={})=>({key,label,type,...options});
   const doctor=f('doctor_id','원장','doctor',{required:true});
-  const period=f('period','진료 구분','select',{required:true,choices:{full:'종일',morning:'오전'}});
+  const period=f('period','진료 구분','select',{required:true,default:'full',choices:{morning:'오전 진료',afternoon:'오후 진료',until_five:'오후 5시까지',full:'종일 진료 · 평일 7시 / 토요일 5시'}});
+  const endTime=f('end_time','자동 종료 시간','hidden',{default:'19:00'});
   const published=f('is_published','앱에 공개','checkbox',{default:true});
   const photo=(key='image_url',label='이미지')=>f(key,label,'image');
   const definitions={
     doctors:{group:'진료 일정',title:'원장 정보',description:'원장 이름, 달력 색상과 사진을 관리합니다.',table:'doctors',fields:[f('name','원장 이름','text',{required:true}),f('initial','표시 문자'),f('color','색상','color',{default:'#2d83f5'}),photo('photo_url','원장 사진')]},
-    weekly:{group:'진료 일정',title:'정기 진료 일정',description:'매주 반복되는 진료와 격주 토요일 일정을 설정합니다.',table:'doctor_weekly_schedules',fields:[doctor,f('weekday','요일','select',{required:true,number:true,choices:{0:'일',1:'월',2:'화',3:'수',4:'목',5:'금',6:'토'}}),period,f('end_time','종일 진료 종료','select',{choices:{'19:00':'오후 7시','17:00':'오후 5시'},default:'19:00'}),f('saturday_weeks','토요일 주차','select',{choices:{all:'매주',first_third:'첫째·셋째',second_fourth:'둘째·넷째'},default:'all'})]},
-    dates:{group:'진료 일정',title:'날짜별 변경 일정',description:'선택한 날짜에 한해 정기 일정보다 우선 적용합니다.',table:'doctor_date_schedules',fields:[doctor,f('schedule_date','진료 날짜','date',{required:true}),period,f('end_time','종료 시간','select',{choices:{'19:00':'오후 7시','17:00':'오후 5시'},default:'19:00'})]},
+    weekly:{group:'진료 일정',title:'정기 진료 일정',description:'매주 반복되는 진료와 격주 토요일 일정을 설정합니다.',table:'doctor_weekly_schedules',fields:[doctor,f('weekday','요일','select',{required:true,number:true,choices:{0:'일',1:'월',2:'화',3:'수',4:'목',5:'금',6:'토'}}),period,endTime,f('saturday_weeks','토요일 주차','select',{choices:{all:'매주',first_third:'첫째·셋째',second_fourth:'둘째·넷째'},default:'all'})]},
+    dates:{group:'진료 일정',title:'날짜별 변경 일정',description:'선택한 날짜에 한해 정기 일정보다 우선 적용합니다.',table:'doctor_date_schedules',fields:[doctor,f('schedule_date','진료 날짜','date',{required:true}),period,endTime]},
     closures:{group:'진료 일정',title:'휴진 기간',description:'시작일과 종료일을 포함하며 다른 진료 일정보다 우선합니다.',table:'doctor_closures',fields:[doctor,f('start_date','시작일','date',{required:true}),f('end_date','종료일','date',{required:true})]},
     hours:{group:'병원 정보',title:'병원 진료시간',description:'앱의 병원 이용 안내와 일정 화면에 반영됩니다.',table:'clinic_hours',key:'id',manualKey:true,fields:[f('id','구분','select',{required:true,choices:{weekday:'월~금',saturday:'토요일',holiday:'공휴일',substitute:'대체공휴일',lunch:'점심시간'}}),f('start_time','시작','time',{required:true}),f('end_time','종료','time',{required:true})]},
     profiles:{group:'병원 정보',title:'의료진 소개',description:'인사말, 약력, 학회활동과 진료분야를 관리합니다.',table:'doctor_about_profiles',key:'doctor_id',manualKey:true,fields:[doctor,f('greeting','인사말','textarea'),f('career','약력 · 한 줄에 하나씩','lines'),f('activities','학회활동 · 한 줄에 하나씩','lines'),f('specialties','진료분야 · 한 줄에 하나씩','lines'),photo('profile_photo_url','소개 사진'),f('is_visible','소개 공개','checkbox',{default:true})]},
@@ -40,6 +41,11 @@
       if(field.type==='color'&&!/^#[0-9a-f]{6}$/i.test(value))throw Error('색상을 확인해 주세요.');
       result[field.key]=value===''?null:value;
     }
+    if(['doctor_weekly_schedules','doctor_date_schedules'].includes(def.table)){
+      const mode=result.period,saturday=def.table==='doctor_weekly_schedules'?result.weekday===6:new Date(result.schedule_date+'T12:00:00').getDay()===6;
+      result.period=mode==='until_five'?'full':mode;
+      result.end_time=mode==='morning'?'13:00':mode==='until_five'||saturday?'17:00':'19:00';
+    }
     if(result.start_date&&result.end_date&&result.end_date<result.start_date)throw Error('종료일은 시작일보다 빠를 수 없습니다.');
     if(result.start_time&&result.end_time&&result.end_time<=result.start_time)throw Error('종료 시간은 시작 시간보다 늦어야 합니다.');
     if(def.table==='app_settings'){
@@ -48,5 +54,17 @@
     }
     return result;
   }
-  window.ClinicAdminModel={definitions,payload,safeUrl};
+  function scheduleMode(row){
+    if(!row)return 'full';
+    if(['morning','afternoon'].includes(row.period))return row.period;
+    const saturday=row.schedule_date?new Date(row.schedule_date+'T12:00:00').getDay()===6:Number(row.weekday)===6;
+    return !saturday&&String(row.end_time||'').slice(0,5)==='17:00'?'until_five':'full';
+  }
+  function scheduleLabel(row){
+    const mode=scheduleMode(row);
+    if(mode==='morning')return '오전 진료';if(mode==='afternoon')return '오후 진료';if(mode==='until_five')return '오후 5시까지';
+    const saturday=row.schedule_date?new Date(row.schedule_date+'T12:00:00').getDay()===6:Number(row.weekday)===6;
+    return saturday?'종일 진료 · 오후 5시까지':'종일 진료 · 오후 7시까지';
+  }
+  window.ClinicAdminModel={definitions,payload,safeUrl,scheduleMode,scheduleLabel};
 }());

@@ -12,6 +12,7 @@
     if(error?.code==='23503')return '관련된 원장 또는 다른 항목이 있어 처리할 수 없습니다. 연결된 항목을 먼저 확인해 주세요.';
     if(error?.code==='23505')return '같은 원장·날짜 또는 같은 구분의 항목이 이미 있습니다. 기존 항목을 편집해 주세요.';
     if(error?.code==='42501')return '저장 권한이 없습니다. 관리자 역할과 DB 정책을 확인해 주세요.';
+    if(error?.code==='23514')return '진료 구분을 저장하지 못했습니다. 오후진료를 처음 사용하는 경우 DB 진료 구분 업데이트가 필요합니다.';
     if(['42P01','PGRST205'].includes(error?.code))return '필요한 테이블이 아직 준비되지 않았습니다. 새 프로젝트의 DB 설정을 확인해 주세요.';
     if(error?.message==='Invalid login credentials')return '이메일 또는 비밀번호를 확인해 주세요.';
     return error?.message||'요청을 처리하지 못했습니다. 인터넷 연결을 확인해 주세요.';
@@ -41,9 +42,10 @@
   function doctorName(id){return doctors.find(row=>String(row.id)===String(id))?.name||'원장 확인 필요';}
   function titleOf(row,key=current){const def=definitions[key];return row.title||row.name||(row.doctor_id?doctorName(row.doctor_id):def.fields.find(f=>f.key==='id')?.choices?.[row.id])||row.name||String(row.id||'');}
   function describe(row){
-    return definitions[current].fields.filter(f=>!['image','color','checkbox'].includes(f.type)).map(field=>{
+    return definitions[current].fields.filter(f=>!['image','color','checkbox','hidden'].includes(f.type)).map(field=>{
       let value=row[field.key];if(value===null||value===undefined||value==='')return '';
       if(field.type==='doctor')value=doctorName(value);
+      else if(field.key==='period')value=window.ClinicAdminModel.scheduleLabel(row);
       else if(field.choices)value=field.choices[value]||value;
       else if(Array.isArray(value))value=value.join('\n');
       return field.label+': '+value;
@@ -135,11 +137,12 @@
       else{input=el('input');input.type=field.type==='image'?'text':field.type;}
       input.name=field.key;input.required=!!field.required;input.disabled=!!row&&def.manualKey&&field.key===(def.key||'id');
       let value=row?.[field.key]??field.default??'';
+      if(field.key==='period'&&['weekly','dates'].includes(key))value=window.ClinicAdminModel.scheduleMode(row);
       if(field.key==='end_time')value=String(row?.end_time||(Number(row?.weekday)===6?'17:00':field.default||'19:00')).slice(0,5);
       if(field.type==='checkbox')input.checked=Boolean(value);
       else if(field.type==='lines')input.value=Array.isArray(value)?value.join('\n'):value;
       else{if(field.type==='time')value=String(value).slice(0,5);input.value=value;}
-      label.append(input);fields.append(label);
+      label.hidden=field.type==='hidden';label.append(input);fields.append(label);
       if(field.type==='image'){
         input.placeholder='https://… 또는 업로드한 이미지 주소';const uploader=el('input');uploader.type='file';uploader.accept='image/jpeg,image/png,image/webp,image/gif';uploader.setAttribute('aria-label',field.label+' 업로드');
         uploader.onchange=async()=>{if(!uploader.files[0])return;setBusy(true);try{const url=await uploadImage(uploader.files[0]);input.value=url;dirty=true;$('#editor-error').textContent='이미지를 업로드했습니다. 저장을 눌러 항목에 연결해 주세요.';}catch(error){$('#editor-error').textContent=errorText(error);}finally{setBusy(false);}};label.append(uploader);
@@ -147,11 +150,9 @@
     }
     function scheduleFields(event){
       if(!['weekly','dates'].includes(editingKey))return;
-      const morning=form.elements.namedItem('period').value==='morning',end=form.elements.namedItem('end_time');end.disabled=morning;end.closest('label').hidden=morning;
-      if(event&&['weekday','schedule_date'].includes(event.target.name)){
-        const saturday=editingKey==='weekly'?form.elements.namedItem('weekday').value==='6':new Date(form.elements.namedItem('schedule_date').value+'T12:00:00').getDay()===6;
-        end.value=saturday?'17:00':'19:00';
-      }
+      const mode=form.elements.namedItem('period').value,end=form.elements.namedItem('end_time');
+      const saturday=editingKey==='weekly'?Number(form.elements.namedItem('weekday').value)===6:new Date(form.elements.namedItem('schedule_date').value+'T12:00:00').getDay()===6;
+      end.value=mode==='morning'?'13:00':mode==='until_five'||saturday?'17:00':'19:00';end.disabled=true;end.closest('label').hidden=true;
       if(editingKey==='weekly'){const weeks=form.elements.namedItem('saturday_weeks');const saturday=form.elements.namedItem('weekday').value==='6';weeks.disabled=!saturday;weeks.closest('label').hidden=!saturday;}
     }
     fields.onchange=scheduleFields;scheduleFields();editor.showModal();

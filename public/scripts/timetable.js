@@ -1,0 +1,34 @@
+function orderedScheduleDoctors(){
+  const order=['정진호','이택관','심종우','최한솔','이정진'];
+  const rank=doctor=>{const index=order.indexOf(doctor.name.replace(/\s*원장\s*$/,'').trim());return index<0?order.length:index;};
+  return scheduleData.doctors.slice().sort((a,b)=>rank(a)-rank(b));
+}
+function scheduleMarker(doctor,kind,label,description){
+  return `<span class="calendar-work-label" style="--doctor-color:${doctorColor(doctor)}" role="img" aria-label="${escapeHtml(description)}" title="${escapeHtml(description)}"><i class="schedule-work-dot dot-${kind}" aria-hidden="true"></i>${label?`<span>${escapeHtml(label)}</span>`:''}</span>`;
+}
+function calendarWorkMarker(entry,date,showTime){
+  const doctor=scheduleData.doctors.find(row=>row.id===entry.doctorId),hours=window.ClinicSchedule.workHours(entry,date,scheduleData.clinicHours);
+  const five=hours.hours.endsWith('17:00');
+  const kind=entry.period==='morning'?'am':entry.period==='afternoon'?'pm':'full';
+  const label=entry.period==='afternoon'?'오후':hours.label==='오전'?'오전':five?'~5시':'~7시';
+  return scheduleMarker(doctor,kind,showTime?label:'',`${doctor?.name||'원장'} · ${label}`);
+}
+function renderWeeklyTimetables(){
+  const root=$('#doctor-timetables');
+  if(scheduleDoctor===null||scheduleState!=='ready'){root.innerHTML='';root.hidden=true;return;}
+  const doctors=orderedScheduleDoctors().filter(doctor=>scheduleDoctor===''||doctor.id===scheduleDoctor),days=[1,2,3,4,5,6],names=['월','화','수','목','금','토'];
+  root.hidden=false;
+  root.innerHTML=doctors.map(doctor=>{
+    const rules=doctor.weeklySchedules||[],name=doctor.name.replace(/\s*원장\s*$/,'').trim(),photo=safeContentUrl(doctor.photoUrl)||'assets/doctor-placeholder.svg';
+    const row=period=>`<tr><th scope="row"><span>${period==='am'?'오전':'오후'}</span></th>${days.map((weekday,index)=>{
+      const rule=rules.find(item=>Number(item.weekday)===weekday),works=rule&&(period==='am'?rule.period!=='afternoon':rule.period!=='morning');
+      const end=String(rule?.end_time||(weekday===6?'17:00':'19:00')).slice(0,5);
+      const detail=period==='am'?'오전':end==='17:00'?'오후 5시까지':'오후';
+      const description=`${name} ${names[index]}요일 ${detail} 진료`;
+      const content=!works?'<span class="timetable-no-work" aria-label="정기 진료 미등록">-</span>':period==='pm'&&rule.period==='full'&&end==='17:00'?`<span class="timetable-end-time" aria-label="${escapeHtml(description)}">~5시</span>`:scheduleMarker(doctor,'full','',description);
+      return `<td>${content}</td>`;
+    }).join('')}</tr>`;
+    const saturday=rules.find(rule=>Number(rule.weekday)===6),weeks={first_third:'첫째·셋째',second_fourth:'둘째·넷째'}[saturday?.saturday_weeks];
+    return `<article class="doctor-timetable" style="--doctor-color:${doctorColor(doctor)}"><div class="timetable-doctor"><img src="${escapeHtml(photo)}" alt="" loading="lazy"><div><small>안과전문의</small><h3>${escapeHtml(name)}</h3></div></div><div class="timetable-scroll" tabindex="0" role="region" aria-label="${escapeHtml(name)} 원장 정기 진료시간표"><table><caption class="timetable-sr-only">${escapeHtml(name)} 원장 정기 진료시간표</caption><thead><tr><th scope="col"><span class="timetable-sr-only">진료 구분</span></th>${names.map(day=>`<th scope="col">${day}</th>`).join('')}</tr></thead><tbody>${row('am')}${row('pm')}</tbody></table>${weeks?`<p class="timetable-weeks">토요일은 ${weeks} 주 진료</p>`:''}</div></article>`;
+  }).join('')+'<p class="timetable-notice">정기 진료시간표입니다. 휴진 및 날짜별 변경 일정은 달력에서 확인해 주세요.</p>';
+}

@@ -57,19 +57,19 @@
 .schedule-view .schedule-time strong{margin:0;font-weight:500;color:#666b72}
 .schedule-view .closure-time strong{color:#eb384f}
 .closure-time small{font-size:11px;margin-left:3px}
-.schedule-hours-panel{border:0;border-radius:28px;margin-top:20px;padding:25px 20px 20px;background:#34383e;color:#fff}
+.schedule-hours-panel{border:0;border-radius:28px;margin-top:20px;padding:25px 20px 20px;background:#f2f3f6;color:#171717}
 .schedule-hours-panel>h2{font-size:17px;margin:0 0 25px}
 .schedule-hours-list{background:transparent;padding:0;margin:0}
-.schedule-hours-list>div{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:15px 7px;border-bottom:1px solid #ffffff29;font-size:12px;line-height:1.6}
+.schedule-hours-list>div{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:15px 7px;border-bottom:1px solid #dce0e6;font-size:12px;line-height:1.6}
 .schedule-hours-list dt{font-weight:700;white-space:nowrap}
-.schedule-hours-list dd{margin:0;color:#fff;white-space:nowrap}
+.schedule-hours-list dd{margin:0;color:#171717;white-space:nowrap}
 .schedule-hours-list .hours-holiday{padding-bottom:3px;border-bottom:0}
 .schedule-hours-list .hours-substitute{padding-top:3px}
 .schedule-hours-list .hours-substitute dt{font-weight:400;font-size:11px}
 .schedule-hours-list .hours-substitute dd{font-size:11px}
 .schedule-hours-list .hours-lunch{border:0}
-.schedule-hours-list dt small{font-size:7px;color:#34383e;background:#f2f3f6;padding:3px 4px;border-radius:4px;margin-left:3px;vertical-align:middle}
-.schedule-day-panel>h2,.schedule-hours-panel>h2{color:#fff}
+.schedule-hours-list dt small{font-size:7px;color:#171717;background:#e1e5eb;padding:3px 4px;border-radius:4px;margin-left:3px;vertical-align:middle}
+.schedule-day-panel>h2{color:#fff}.schedule-hours-panel>h2{color:#171717}
 .schedule-day-panel .empty,.schedule-day-panel .empty p,.schedule-day-panel .empty svg{color:#cbd1d9}
 .schedule-day-panel .empty h2{color:#fff;font-size:20px}
 .schedule-day-panel .empty p{font-size:15px}
@@ -77,8 +77,8 @@
 .schedule-view .schedule-entry .schedule-time>span,.schedule-view .schedule-entry .doctor-title{color:#707a86}
 @media(max-width:360px){.doctor-filter{padding:9px 11px}.schedule-calendar-card{padding-inline:0}.schedule-calendar-card .calendar{margin-inline:-10px}.schedule-day-panel,.schedule-hours-panel{padding-inline:16px}.schedule-hours-list>div{padding-inline:2px;font-size:11px}.schedule-calendar-card .calendar .closure-band{font-size:9px}}
 
-.app-shell:has(main.schedule-view)>.app-header{display:none}.app-shell main.schedule-view{padding-top:0}.schedule-view .schedule-sticky-header{margin-bottom:24px}
+.app-shell main.schedule-view{padding-top:env(safe-area-inset-top)}
 
 .schedule-calendar-card .calendar-head{justify-content:center;gap:clamp(16px,5vw,28px);margin:0 0 26px}.schedule-calendar-card .calendar-head .icon-button{width:22px;height:22px;border:1px solid #a9aeb5;padding:3px;color:#566578}.schedule-calendar-card .calendar-head svg{width:13px;height:13px}.doctor-filters{display:grid;gap:10px;max-width:none;min-width:0}.schedule-filter-status{display:flex;justify-content:center;gap:8px}.schedule-filter-doctors{min-width:0;display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}.schedule-filter-doctors::-webkit-scrollbar{display:none}.schedule-filter-doctors .doctor-filter{flex:0 0 auto;padding-inline:9px;white-space:nowrap}.schedule-calendar-card .calendar-key{margin-bottom:10px}.schedule-select-hint{text-align:center;font-size:15px;font-weight:700;color:var(--muted);margin:0 0 24px}.schedule-calendar-notice{font-size:13px;line-height:1.8;color:var(--muted);margin:18px 0 0}.schedule-day-panel{scroll-margin-top:calc(80px + env(safe-area-inset-top))}
 
-.schedule-calendar-card .calendar .day-number{font-weight:700}.calendar-outside{position:relative}.schedule-calendar-card .calendar-week>button[data-day]:not(.closure-band):nth-child(-n+6)::before,.schedule-calendar-card .calendar-week>.calendar-outside:nth-child(-n+6)::before{content:"";position:absolute;right:0;top:8px;width:1px;height:20px;background:#e3e5e9;pointer-events:none}
+.schedule-calendar-card .calendar .day-number{font-weight:700}.calendar-outside{position:relative;align-items:center;padding-top:0;min-height:70px}.schedule-calendar-card .calendar-week>button[data-day]:not(.closure-band):nth-child(-n+6)::before,.schedule-calendar-card .calendar-week>.calendar-outside:nth-child(-n+6)::before{content:"";position:absolute;right:0;top:50%;transform:translateY(-50%);width:1px;height:20px;background:#e3e5e9;pointer-events:none}
