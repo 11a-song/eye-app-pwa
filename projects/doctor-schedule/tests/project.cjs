@@ -14,11 +14,12 @@ const context=vm.createContext({URL,URLSearchParams,AbortSignal,Date,Intl,consol
   location:{protocol:'file:'},navigator:{},matchMedia:()=>({matches:true}),
   fetch:async(url,options)=>{queries.push({url,options});if(failed)throw Error('offline');const table=new URL(url).pathname.split('/').pop();return {ok:true,json:async()=>table==='doctor_closures'?closures:raw[table]};}
 });
-for(const file of ['config.js','scripts/supabase-config.js','scripts/holidays.js','scripts/schedule-model.js','scripts/schedule-source.js','scripts/timetable.js','scripts/schedule-view.js','app.js'])vm.runInContext(read(file),context,{filename:file});
+for(const file of ['config.js','scripts/supabase-config.js','scripts/holidays.js','scripts/schedule-model.js','scripts/schedule-source.js','scripts/timetable.js','scripts/schedule-view.js','scripts/eye-tips.js','app.js'])vm.runInContext(read(file),context,{filename:file});
 const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediate(resolve));};
 (async()=>{
   await flush();assert.equal(vm.runInContext('scheduleState',context),'ready');
   assert.equal(queries.length,5);assert.ok(queries.every(query=>query.url.startsWith('https://issyhftzmzpudoeidoum.supabase.co/rest/v1/')));
+  assert.ok(node('#main').innerHTML.includes('eye-tip-banner'));assert.ok(node('#eye-tip-text').textContent.length>0,'tip renders on initial page');
   assert.ok(queries.every(query=>query.options.cache==='no-store'&&!query.options.method),'shared DB is read-only, never cached');
   assert.equal(node('#shared-admin').href,'https://jeileye.2025work11a.workers.dev/admin.html');
   vm.runInContext('calendarMonth=new Date(2030,5,1);selectedDate=new Date(2030,5,10);calendar()',context);
