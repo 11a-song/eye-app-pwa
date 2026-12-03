@@ -114,6 +114,8 @@ document.addEventListener('click',event=>{
     $('#schedule-sheet-body').scrollTop=0;
     scheduleDoctor=scheduleDoctor===button.dataset.scheduleDoctor?null:button.dataset.scheduleDoctor;
     calendar();
+    window.scrollTo?.({top:0,behavior:'instant'});
+    updateCompactHeader();
     return;
   }
   if(button.dataset.month){

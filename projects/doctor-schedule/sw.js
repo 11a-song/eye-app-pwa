@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='jeileye-doctor-schedule-v114';
+const CACHE='jeileye-doctor-schedule-v116';
 const SHELL=['./styles.css','./schedule.css','./typography.css','./bottom-sheet.css','./calendar-labels.css','./timetable.css','./refresh-banner.css','./fonts.css','./config.js','./app.js','./scripts/supabase-config.js','./scripts/holidays.js','./scripts/schedule-model.js','./scripts/schedule-source.js','./scripts/schedule-view.js','./scripts/timetable.js','./scripts/eye-tips.js','./scripts/pull-refresh.js','./scripts/app-install.js','./scripts/theme.js','./manifest.webmanifest','./assets/logo.svg','./assets/icon.svg','./assets/icon-192.png','./assets/icon-512.png','./assets/doctor-placeholder.svg'];
 const documentResponse=response=>new Response(response.body,{status:response.status,statusText:response.statusText,headers:response.headers});
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(SHELL);const root=new URL('./',self.registration.scope).href,response=await fetch(root,{cache:'reload'});if(!response.ok)throw Error('App shell unavailable');await cache.put(root,documentResponse(response));await self.skipWaiting();})()));
