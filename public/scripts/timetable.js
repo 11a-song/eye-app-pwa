@@ -9,7 +9,7 @@ function scheduleMarker(doctor,kind,label,description){
 function calendarWorkMarker(entry,date,showTime){
   if(window.ClinicSchedule.bothSurgery(entry)){
     const doctor=scheduleData.doctors.find(row=>row.id===entry.doctorId),name=(doctor?.name||'원장').replace(/\s*원장\s*$/,'').trim();
-    return scheduleMarker(doctor,'surgery',`${name}(수술)`,`${name} 오전·오후 수술`);
+    return scheduleMarker(doctor,'surgery',showTime?'수술':`(수술)${name}`,`${name} 오전·오후 수술`);
   }
   if(!window.ClinicSchedule.hasClinic(entry))return '';
   const doctor=scheduleData.doctors.find(row=>row.id===entry.doctorId),hours=window.ClinicSchedule.workHours(entry,date,scheduleData.clinicHours);
