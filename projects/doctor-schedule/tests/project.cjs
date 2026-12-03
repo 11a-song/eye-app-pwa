@@ -92,11 +92,14 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   savedRule.period='full';
   savedRule.am_period='surgery';savedRule.pm_period='surgery';vm.runInContext('calendar()',context);
   assert.equal((node('#doctor-timetables').innerHTML.match(/class="timetable-surgery"/g)||[]).length,2,'both half-day timetable cells show surgery');
-  assert.match(vm.runInContext("calendarWorkMarker({doctorId:'1',period:'surgery',amPeriod:'surgery',pmPeriod:'surgery'},'2030-06-10',true)",context),/class="calendar-surgery-chip">수술<\/span>/,'both surgery periods show an outlined surgery chip');
+  assert.match(vm.runInContext("calendarWorkMarker({doctorId:'1',period:'surgery',amPeriod:'surgery',pmPeriod:'surgery'},'2030-06-10',true)",context),/class="schedule-work-dot dot-surgery" aria-hidden="true"><\/i><span>[^<]+\(수술\)<\/span>/,'both surgery periods show an outlined dot beside the doctor name and surgery text');
+  vm.runInContext("{const previous=selectedDate;selectedDate=new Date(2030,5,10);renderScheduleDetail();selectedDate=previous;}",context);
+  assert.match(node('#schedule-detail').innerHTML,/period-tag surgery-tag">수술<\/span>/,'full-day surgery is included in the bottom sheet with a surgery badge');
+  assert.match(node('#schedule-detail').innerHTML,/수술시간/);
   assert.equal(vm.runInContext("selectedSchedule('2030-06-10','1').entries.length",context),0,'surgery-only doctor is omitted from date details');
-  assert.ok(node('#calendar').innerHTML.includes('calendar-surgery-chip'),'calendar includes both-period surgery without treating it as a clinic entry');
+  assert.ok(node('#calendar').innerHTML.includes('dot-surgery'),'calendar includes both-period surgery without treating it as a clinic entry');
   savedRule.pm_period='full';vm.runInContext('calendar()',context);
-  assert.ok(!node('#calendar').innerHTML.includes('calendar-surgery-chip'),'clinic plus surgery displays clinic marker instead of surgery chip');
+  assert.ok(!node('#calendar').innerHTML.includes('dot-surgery'),'clinic plus surgery displays clinic marker instead of surgery dot');
   const mixedClinic=vm.runInContext("selectedSchedule('2030-06-10','1').entries[0]",context);assert.equal(context.window.ClinicSchedule.workHours(mixedClinic,'2030-06-10').label,'오후');
   assert.equal((node('#doctor-timetables').innerHTML.match(/class="timetable-surgery"/g)||[]).length,1,'AM surgery and PM clinic render independently');
   assert.match(vm.runInContext("calendarWorkMarker({doctorId:'1',period:'afternoon',amPeriod:'surgery',pmPeriod:'full'},'2030-06-10',true)",context),/<span>오후진료<\/span>/);

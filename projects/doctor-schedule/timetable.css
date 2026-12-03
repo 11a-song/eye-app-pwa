@@ -7,9 +7,8 @@
 .all-doctor-dots .calendar-work-label{display:flex;justify-content:flex-start;width:max-content;max-width:100%;font-size:calc(9px + 1pt);gap:2px}
 .all-doctor-dots .calendar-work-label>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .calendar[data-doctor-view=single] .calendar-work-label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:600;line-height:1.4;white-space:nowrap}
-.calendar-surgery-label{display:inline-flex;align-items:center;justify-content:center;gap:3px;max-width:100%;font-size:10px;line-height:1.5;color:var(--text);white-space:nowrap}
-.calendar-surgery-chip{display:inline-block;padding:1px 5px;border:1px solid var(--doctor-color);border-radius:999px;background:#fff;color:#30343a;font-size:10px;font-weight:600;line-height:1.4}
-.all-doctor-dots .calendar-surgery-label{flex-wrap:wrap;gap:2px;font-size:10px}
+.schedule-work-dot.dot-surgery{background:#fff}
+.calendar[data-doctor-view=single] .calendar-work-label:has(.dot-surgery){flex-direction:row;gap:3px}
 .schedule-calendar-card .calendar .calendar-week>button[data-day]:not(.closure-band){min-height:54px;padding-bottom:10px}
 .schedule-calendar-card .calendar-outside{min-height:54px}
 .schedule-calendar-card .calendar-week:has(.calendar-holiday-name)>button[data-day]:not(.closure-band),.schedule-calendar-card .calendar-week:has(.calendar-holiday-name)>.calendar-outside{min-height:68px}

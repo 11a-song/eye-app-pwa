@@ -31,6 +31,7 @@
 .schedule-view .schedule-bottom-sheet .period-tag.morning-tag{background:#d4912a;border-color:#d4912a;color:#fff}
 .schedule-view .schedule-bottom-sheet .period-tag.afternoon-tag{background:#29926a;border-color:#29926a;color:#fff}
 .schedule-view .schedule-bottom-sheet .period-tag.closed-tag{background:#e65067;border-color:#e65067;color:#fff}
+.schedule-view .schedule-bottom-sheet .period-tag.surgery-tag{background:#505968;border-color:#505968;color:#fff}
 .schedule-view .schedule-bottom-sheet .schedule-time{margin-top:4px;line-height:1.5}
 .schedule-bottom-sheet .empty,.schedule-bottom-sheet .empty p,.schedule-bottom-sheet .empty svg{color:var(--text)}
 .schedule-bottom-sheet .empty h2{color:var(--text)}

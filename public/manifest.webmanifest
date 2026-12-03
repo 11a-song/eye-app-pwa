@@ -1,6 +1,6 @@
 {
   "id":"./doctor-schedule",
-  "name":"연세제일안과 원장별 진료 일정",
+  "name":"연세제일안과 진료 일정",
   "short_name":"진료일정",
   "lang":"ko",
   "start_url":"./",

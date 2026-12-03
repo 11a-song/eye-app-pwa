@@ -53,16 +53,16 @@ function renderScheduleDetail() {
     detail.innerHTML = `<div class="empty">${icon('calendar')}<h2>${failed?'일정을 불러오지 못했습니다':'원장 일정을 불러오는 중입니다'}</h2><p>${failed?'인터넷 연결을 확인한 후 다시 시도해 주세요.':'잠시만 기다려 주세요.'}</p>${failed?'<button class="primary-button" data-schedule-retry>다시 불러오기</button>':''}</div>`;
     return;
   }
-  const date = scheduleDateKey(selectedDate), day = selectedSchedule(date);
+  const date = scheduleDateKey(selectedDate), day = selectedSchedule(date,'',true);
   const doctorById = id => scheduleData.doctors.find(doctor => doctor.id === id);
   const heading = (doctor,closed,label) => {
     const photo = safeContentUrl(doctor?.photoUrl) || 'assets/doctor-placeholder.svg';
-    const tag=closed||label==='오전'||label==='오후'?`<span class="period-tag ${closed?'closed-tag':label==='오전'?'morning-tag':'afternoon-tag'}">${label}</span>`:'';
+    const tag=closed||label==='오전'||label==='오후'||label==='수술'?`<span class="period-tag ${closed?'closed-tag':label==='오전'?'morning-tag':label==='수술'?'surgery-tag':'afternoon-tag'}">${label}</span>`:'';
     return `<div class="schedule-doctor"><img class="schedule-portrait" src="${escapeHtml(photo)}" alt="" style="--doctor-color:${doctorColor(doctor)}"><strong>${escapeHtml((doctor?.name || '의료진').replace(/\s*원장\s*$/,''))}</strong><span class="doctor-title">안과전문의</span>${tag}</div>`;
   };
   detail.innerHTML = day.closures.map(closure => `<article class="schedule-entry">${heading(doctorById(closure.doctorId),true,'휴진')}<p class="schedule-time closure-time"><span>| 휴진일 |</span> <strong>${formatClosureDates(closure)}</strong></p></article>`).join('') + day.entries.map(entry => {
     const work = window.ClinicSchedule.workHours(entry,date,scheduleData.clinicHours);
-    return `<article class="schedule-entry">${heading(doctorById(entry.doctorId),false,work.label)}<p class="schedule-time"><span>| 진료시간 |</span> <strong>${work.hours.split(' ~ ').map(formatClinicTime).join(' ~ ')}</strong></p></article>`;
+    return `<article class="schedule-entry">${heading(doctorById(entry.doctorId),false,work.label)}<p class="schedule-time"><span>| ${work.label==='수술'?'수술시간':'진료시간'} |</span> <strong>${work.hours.split(' ~ ').map(formatClinicTime).join(' ~ ')}</strong></p></article>`;
   }).join('');
   const holiday = window.holidayData?.dates?.[date];
   if (holiday) detail.innerHTML = `<p class="holiday-notice"><strong>${escapeHtml(holiday)}</strong><span>${holiday.includes('대체공휴일')?'정상진료 오전 8:30 ~ 오후 7:00':'오전진료 오전 8:30 ~ 오후 1:00'}</span></p>` + detail.innerHTML;
