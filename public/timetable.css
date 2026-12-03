@@ -1,7 +1,8 @@
 .schedule-work-dot{display:inline-block;flex:0 0 auto;width:9px;height:9px;border:1px solid var(--doctor-color);border-radius:50%;background:var(--doctor-color)}
 .schedule-work-dot.dot-am{background:linear-gradient(to bottom,var(--doctor-color) 50%,transparent 50%)}
 .schedule-work-dot.dot-pm{background:linear-gradient(to bottom,transparent 50%,var(--doctor-color) 50%)}
-.calendar-work-label{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:10px;white-space:nowrap;line-height:1.5;color:var(--doctor-color)}
+.calendar-work-label{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:10px;white-space:nowrap;line-height:1.5;color:#404348}
+.all-doctor-dots .schedule-work-dot{width:6px;height:6px}
 .schedule-calendar-card .calendar .calendar-day-caption.all-doctor-dots{flex-direction:row;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:3px;padding-inline:2px}
 .schedule-calendar-card .calendar .calendar-week>button[data-day]:not(.closure-band){min-height:54px;padding-bottom:10px}
 .schedule-calendar-card .calendar-outside{min-height:54px}

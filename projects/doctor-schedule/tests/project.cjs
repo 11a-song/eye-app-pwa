@@ -19,13 +19,13 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
 (async()=>{
   await flush();assert.equal(vm.runInContext('scheduleState',context),'ready');
   assert.equal(queries.length,5);assert.ok(queries.every(query=>query.url.startsWith('https://issyhftzmzpudoeidoum.supabase.co/rest/v1/')));
-  assert.ok(node('#main').innerHTML.includes('eye-tip-banner'));assert.ok(node('#eye-tip-text').textContent.length>0,'tip renders on initial page');
+  assert.ok(!node('#main').innerHTML.includes('eye-tip-banner'));assert.ok(node('#main').innerHTML.includes('id="pull-refresh"'),'pull refresh indicator remains available');
   assert.ok(queries.every(query=>query.options.cache==='no-store'&&!query.options.method),'shared DB is read-only, never cached');
   assert.equal(node('#shared-admin').href,'https://jeileye.2025work11a.workers.dev/admin.html');
   vm.runInContext('calendarMonth=new Date(2030,5,1);selectedDate=new Date(2030,5,10);calendar()',context);
   assert.match(node('#schedule-detail').innerHTML,/테스트 &lt;원장&gt;/);assert.match(node('#schedule-detail').innerHTML,/오후 7:00/);
   assert.match(node('#schedule-hours').innerHTML,/오후 5:00/,'shared clinic hours reflected');
-  assert.ok(node('#main').innerHTML.indexOf('id="doctor-filters"')>node('#main').innerHTML.indexOf('id="calendar"'),'doctor buttons follow calendar');
+  assert.ok(node('#main').innerHTML.indexOf('id="doctor-filters"')<node('#main').innerHTML.indexOf('id="calendar"'),'doctor buttons precede calendar');
   assert.ok(!node('#main').innerHTML.includes('calendar-key'));
   assert.ok(!node('#calendar').innerHTML.includes('day-dots'),'calendar omits repeated work markers');
   const click=attributes=>handlers.click({target:{closest:()=>({dataset:attributes,hasAttribute:name=>name==='data-sheet-close'&&attributes.close||name==='data-sheet-toggle'&&attributes.toggle})}});
@@ -33,7 +33,7 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   const originalDoctors=vm.runInContext('scheduleData.doctors',context);
   context.orderedDoctors=['이정진','최한솔','심종우','이택관','정진호'].map((name,index)=>({id:String(index+10),name,color:'#2d83f5',weekdays:[],weeklySchedules:[]}));
   vm.runInContext('scheduleData.doctors=orderedDoctors;renderDoctorFilters()',context);
-  let previousButton=-1;for(const name of ['전체','정진호','이택관','심종우','최한솔','이정진']){const at=node('#doctor-filters').innerHTML.indexOf('>'+name+'</button>');assert.ok(at>previousButton,'requested doctor order: '+name);previousButton=at;}
+  let previousButton=-1;for(const name of ['전체','정진호','이택관','심종우','최한솔','이정진']){const at=node('#doctor-filters').innerHTML.indexOf(name+'</button>');assert.ok(at>previousButton,'requested doctor order: '+name);previousButton=at;}
   context.originalDoctors=originalDoctors;
   vm.runInContext("scheduleData.doctors=originalDoctors.concat([{id:'2',name:'다른 원장',color:'#22a396',weekdays:[1],weeklySchedules:[{weekday:1,period:'morning'}]}]);calendar()",context);
   const allDoctorDetails=node('#schedule-detail').innerHTML;

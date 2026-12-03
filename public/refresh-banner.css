@@ -1,8 +1,4 @@
 html{overscroll-behavior-y:none}
-.eye-tip-banner{display:flex;align-items:flex-start;gap:12px;margin:16px 0 0;padding:17px 16px;border:1px solid #dce9fa;border-radius:18px;background:linear-gradient(120deg,#edf5ff,#f5f8fd);color:#304b6b}
-.eye-tip-banner>svg{width:25px;height:25px;margin-top:2px;color:#2d83f5;flex-shrink:0}.eye-tip-banner>div{min-width:0;flex:1}
-.eye-tip-banner h2{margin:0 0 5px;font-size:12px;font-weight:700;color:#2d83f5;letter-spacing:.2px}.eye-tip-banner p{margin:0;font-size:15px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
-.eye-tip-banner a{display:inline-block;margin-top:7px;font-size:11px;color:#7b8ba1;text-decoration:underline;text-underline-offset:2px}
 .pull-refresh{display:flex;align-items:center;justify-content:center;gap:8px;height:var(--pull-height,0px);overflow:hidden;font-size:13px;color:#57728f;transition:height .2s ease}
 .pull-refresh[data-state=pulling],.pull-refresh[data-state=ready]{transition:none}.pull-refresh-icon{font-size:23px;color:#2d83f5;line-height:1}.pull-refresh[data-state=ready] .pull-refresh-icon{transform:rotate(180deg)}
 .pull-refresh[data-state=loading] .pull-refresh-icon{animation:refresh-spin .8s linear infinite}@keyframes refresh-spin{to{transform:rotate(360deg)}}
