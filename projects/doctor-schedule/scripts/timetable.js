@@ -22,7 +22,9 @@ function calendarWorkMarker(entry,date,showTime){
 function renderWeeklyTimetables(){
   const root=$('#doctor-timetables');
   if(scheduleDoctor===null||scheduleState!=='ready'){root.innerHTML='';root.hidden=true;return;}
-  const doctors=orderedScheduleDoctors().filter(doctor=>scheduleDoctor===''||doctor.id===scheduleDoctor),days=[1,2,3,4,5,6],names=['월','화','수','목','금','토'];
+  const monthEnd=scheduleDateKey(new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,0));
+  const doctors=orderedScheduleDoctors().filter(doctor=>(scheduleDoctor===''||doctor.id===scheduleDoctor)&&window.ClinicSchedule.activeOn(doctor,monthEnd)),days=[1,2,3,4,5,6],names=['월','화','수','목','금','토'];
+  if(!doctors.length){root.innerHTML='';root.hidden=true;return;}
   root.hidden=false;
   root.innerHTML=`<div class="timetable-header"><h2 class="timetable-heading">정기일정표</h2>${scheduleDoctor&&doctors.length===1?'<button type="button" class="timetable-show-all" data-timetable-show-all>전체보기</button>':''}</div>`+doctors.map(doctor=>{
     const rules=doctor.weeklySchedules||[],name=doctor.name.replace(/\s*원장\s*$/,'').trim(),photo=safeContentUrl(doctor.photoUrl)||'assets/doctor-placeholder.svg';

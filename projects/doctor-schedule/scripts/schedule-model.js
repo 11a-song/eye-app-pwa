@@ -1,8 +1,10 @@
 // 기존 홈페이지 home.js의 일정 우선순위와 격주 토요일 규칙을 유지합니다.
 (function () {
   'use strict';
+  function startDate(doctor){return doctor?.name?.replace(/\s*원장\s*$/,'').trim()==='이정진'?'2026-12-01':'';}
+  function activeOn(doctor,date){return date>=startDate(doctor);}
   function closuresOn(data, date, doctorId = '') {
-    return data.closures.filter(row => (!doctorId || row.doctorId === doctorId) && row.startDate <= date && row.endDate >= date);
+    return data.closures.filter(row => (!doctorId || row.doctorId === doctorId) && row.startDate <= date && row.endDate >= date && activeOn(data.doctors.find(doctor=>doctor.id===row.doctorId),date));
   }
   function resolvedEntries(data, date, doctorId = '') {
     const parts = date.split('-').map(Number);
@@ -19,7 +21,7 @@
       const rule = doctor.weeklySchedules.find(row => Number(row.weekday) === weekday);
       return { doctorId: doctor.id, date, period: rule.period, endTime: rule.end_time,amPeriod:rule.am_period,pmPeriod:rule.pm_period };
     });
-    return weekly.concat(specific).filter(row => (!doctorId || row.doctorId === doctorId) && !closuresOn(data, date, row.doctorId).length);
+    return weekly.concat(specific).filter(row => (!doctorId || row.doctorId === doctorId) && activeOn(data.doctors.find(doctor=>doctor.id===row.doctorId),date) && !closuresOn(data, date, row.doctorId).length);
   }
   function entries(data,date,doctorId=''){return resolvedEntries(data,date,doctorId).filter(hasClinic);}
   function calendarEntries(data,date,doctorId=''){return resolvedEntries(data,date,doctorId).filter(row=>hasClinic(row)||bothSurgery(row));}
@@ -56,5 +58,5 @@
     }
     return { label: morning ? '오전' : '종일', hours: morning ? '08:30 ~ 13:00' : end.slice(0, 5) === '17:00' ? '08:30 ~ 17:00' : '08:30 ~ 19:00' };
   }
-  window.ClinicSchedule = { entries,calendarEntries, closuresOn, workHours,slots,hasClinic,bothSurgery };
+  window.ClinicSchedule = { entries,calendarEntries, closuresOn, workHours,slots,hasClinic,bothSurgery,startDate,activeOn };
 }());

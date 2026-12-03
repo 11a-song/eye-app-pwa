@@ -27,9 +27,9 @@
 .schedule-view .schedule-bottom-sheet .schedule-time strong{font-weight:400}
 .schedule-view .schedule-bottom-sheet .period-tag{font-size:11px}
 .schedule-view .schedule-bottom-sheet .schedule-time,.schedule-view .schedule-bottom-sheet .schedule-time strong,.schedule-view .schedule-bottom-sheet .schedule-entry .schedule-time>span,.schedule-view .schedule-bottom-sheet .schedule-entry .doctor-title{color:var(--text)}
+.schedule-view .schedule-bottom-sheet .schedule-entry .closure-time,.schedule-view .schedule-bottom-sheet .schedule-entry .closure-time>span,.schedule-view .schedule-bottom-sheet .schedule-entry .closure-time strong{color:#eb384f}
 .schedule-view .schedule-bottom-sheet .period-tag{background:transparent;border-color:#aab7ca;color:var(--text)}
-.schedule-view .schedule-bottom-sheet .period-tag.morning-tag{background:#d4912a;border-color:#d4912a;color:#fff}
-.schedule-view .schedule-bottom-sheet .period-tag.afternoon-tag{background:#29926a;border-color:#29926a;color:#fff}
+.schedule-view .schedule-bottom-sheet .period-tag.morning-tag,.schedule-view .schedule-bottom-sheet .period-tag.afternoon-tag{background:var(--doctor-color);border-color:var(--doctor-color);color:#fff}
 .schedule-view .schedule-bottom-sheet .period-tag.closed-tag{background:#e65067;border-color:#e65067;color:#fff}
 .schedule-view .schedule-bottom-sheet .period-tag.surgery-tag{background:#505968;border-color:#505968;color:#fff}
 .schedule-view .schedule-bottom-sheet .schedule-time{margin-top:4px;line-height:1.5}

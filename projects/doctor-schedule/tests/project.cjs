@@ -19,6 +19,13 @@ for(const file of ['scripts/theme.js','config.js','scripts/supabase-config.js','
 function reloadTheme(){const page={dataset:{}};const next=vm.createContext({window:{localStorage:context.window.localStorage},document:{documentElement:page,querySelector:()=>null}});vm.runInContext(read('scripts/theme.js'),next);return page.dataset.theme;}
 const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediate(resolve));};
 (async()=>{
+  const lee={id:'lee',name:'이정진 원장',weekdays:[1,2],weeklySchedules:[{weekday:1,period:'full'},{weekday:2,period:'full'}]};
+  const leeData={doctors:[lee],schedules:[],closures:[]};
+  assert.equal(context.window.ClinicSchedule.entries(leeData,'2026-11-30').length,0,'Lee schedules are excluded before December 2026');
+  assert.equal(context.window.ClinicSchedule.entries(leeData,'2026-12-01').length,1,'Lee schedules start on December 1');
+  leeData.closures=[{doctorId:'lee',startDate:'2026-11-01',endDate:'2026-12-02'}];
+  assert.equal(context.window.ClinicSchedule.closuresOn(leeData,'2026-11-30').length,0,'Lee closure is also excluded before the start date');
+  assert.equal(context.window.ClinicSchedule.closuresOn(leeData,'2026-12-01').length,1,'Lee December closure remains visible');
   await flush();assert.equal(vm.runInContext('scheduleState',context),'ready');
   assert.equal(queries.length,6);assert.ok(queries.every(query=>query.url.startsWith('https://issyhftzmzpudoeidoum.supabase.co/rest/v1/')));
   assert.equal(new URL(queries.find(query=>query.url.includes('doctor_about_profiles')).url).searchParams.get('order'),'doctor_id.asc','profiles use their actual primary key');
@@ -102,6 +109,8 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   savedRule.pm_period='full';vm.runInContext('calendar()',context);
   assert.ok(!node('#calendar').innerHTML.includes('dot-surgery'),'clinic plus surgery displays clinic marker instead of surgery dot');
   const mixedClinic=vm.runInContext("selectedSchedule('2030-06-10','1').entries[0]",context);assert.equal(context.window.ClinicSchedule.workHours(mixedClinic,'2030-06-10').label,'오후');
+  vm.runInContext("{const previous=selectedDate;selectedDate=new Date(2030,5,10);renderScheduleDetail();selectedDate=previous;}",context);
+  assert.match(node('#schedule-detail').innerHTML,/period-tag surgery-tag">수술<\/span><span class="period-tag afternoon-tag">오후<\/span>/,'AM surgery plus PM clinic shows both surgery and afternoon badges');
   assert.equal((node('#doctor-timetables').innerHTML.match(/class="timetable-surgery"/g)||[]).length,1,'AM surgery and PM clinic render independently');
   assert.match(vm.runInContext("calendarWorkMarker({doctorId:'1',period:'afternoon',amPeriod:'surgery',pmPeriod:'full'},'2030-06-10',true)",context),/<span>오후진료<\/span>/);
   savedRule.am_period='none';savedRule.pm_period='none';vm.runInContext('calendar()',context);
