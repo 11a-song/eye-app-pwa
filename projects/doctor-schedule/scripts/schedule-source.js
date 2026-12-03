@@ -19,6 +19,10 @@
         var payload = await response.json();
         var result = response.ok ? { data: payload } : { error: payload };
         // 종료 시간 SQL 적용 전에도 기존 일정은 계속 표시합니다.
+        if (result.error && ['42703', 'PGRST204'].includes(result.error.code) && columns.includes(',sort_order')) {
+          columns = columns.replace(',sort_order', '');
+          continue;
+        }
         if (result.error && ['42703', 'PGRST204'].includes(result.error.code) && columns.includes(',end_time')) {
           columns = columns.replace(',end_time', '');
           continue;
@@ -38,7 +42,7 @@
       }
     }
     var result = await Promise.all([
-      readRows('doctors', 'id,name,initial,color,photo_url'),
+      readRows('doctors', 'id,name,initial,color,photo_url,sort_order'),
       readRows('doctor_weekly_schedules', 'id,doctor_id,weekday,period,end_time,saturday_weeks'),
       readRows('doctor_date_schedules', 'id,doctor_id,schedule_date,period,end_time'),
       readRows('doctor_closures', 'id,doctor_id,start_date,end_date'),
@@ -49,7 +53,7 @@
     var doctors = result[0].map(function (doctor) {
       var weekly = result[1].filter(function (row) { return String(row.doctor_id) === String(doctor.id); });
       return {
-        id: String(doctor.id), name: doctor.name, initial: doctor.initial, color: doctor.color, photoUrl: doctor.photo_url,
+        id: String(doctor.id), name: doctor.name, initial: doctor.initial, color: doctor.color, photoUrl: doctor.photo_url, sortOrder: doctor.sort_order,
         weeklySchedules: weekly, weekdays: weekly.map(function (row) { return Number(row.weekday); }),
         morningOnly: weekly.filter(function (row) { return row.period === 'morning'; })
           .map(function (row) { return Number(row.weekday); })

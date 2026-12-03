@@ -17,7 +17,7 @@
     return value===undefined||value===null||value===''?'—':String(value);
   }
   function render(root,options){
-    const {data,errors,queries,canEdit,definitions,safeUrl,onEdit}=options,doctors=data.doctors||[];
+    const {data,errors,queries,canEdit,definitions,safeUrl,onEdit,onSave,onReorder}=options,doctors=window.ClinicAdminModel.orderDoctors(data.doctors||[]);
     const stack=make('div',undefined,'schedule-management');
     for(const key of keys){
       const def=definitions[key],card=make('article',undefined,'schedule-admin-card'),heading=make('div',undefined,'schedule-card-heading');
@@ -29,37 +29,85 @@
       const available=canEdit&&!errors[key]&&(key==='doctors'||(!errors.doctors&&doctors.length>0));
       const add=make('button','새 항목','button');add.type='button';add.disabled=!available;add.onclick=()=>onEdit(key,null);tools.append(add);heading.append(tools);card.append(heading);
       const contents=make('div');card.append(contents);
+      const orderStatus=make('p','','schedule-order-status');orderStatus.setAttribute('role','status');if(key==='doctors')card.append(orderStatus);
       function editButton(row,label){const button=make('button','편집','button');button.type='button';button.disabled=!available;button.setAttribute('aria-label',label+' 편집');button.onclick=()=>onEdit(key,row);return button;}
       function draw(){
         contents.replaceChildren();
         if(errors[key]){const error=make('p',errors[key],'error');error.setAttribute('role','alert');contents.append(error);return;}
         if(key!=='doctors'&&errors.doctors)contents.append(make('p','원장 정보를 불러오지 못해 일정 편집이 제한됩니다. 새로고침해 주세요.','error'));
         const terms=search.value.normalize('NFC').toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
-        const rows=(data[key]||[]).filter(row=>{const text=def.fields.map(field=>valueLabel(key,field,row,doctors)).join(' ').normalize('NFC').toLocaleLowerCase();return terms.every(term=>text.includes(term));});
+        const rows=(key==='doctors'?doctors:(data[key]||[])).filter(row=>{const text=def.fields.map(field=>valueLabel(key,field,row,doctors)).join(' ').normalize('NFC').toLocaleLowerCase();return terms.every(term=>text.includes(term));});
         if(!rows.length){contents.append(make('p',terms.length?'검색 결과가 없습니다.':'등록된 항목이 없습니다.','schedule-empty'));return;}
         if(key==='weekly'){
+          contents.append(make('p','진료 구분과 토요일 주차를 변경하면 바로 저장됩니다. 삭제 등 상세 수정은 편집을 눌러 주세요.','schedule-inline-hint'));
           const groups=new Map();
           for(const row of rows){const id=String(row.doctor_id);if(!groups.has(id))groups.set(id,[]);groups.get(id).push(row);}
-          for(const [id,items] of groups){
-            const name=doctors.find(doctor=>String(doctor.id)===id)?.name||'원장 정보 확인 필요',details=make('details',undefined,'schedule-weekly-group');
-            details.append(make('summary',name+' · '+items.length+'개 일정'));
-            const list=make('div',undefined,'schedule-weekly-list');
-            for(const row of items.slice().sort((a,b)=>Number(a.weekday)-Number(b.weekday))){
-              const week=Number(row.weekday)===6?' · '+({all:'매주 토요일',first_third:'첫째·셋째 토요일',second_fourth:'둘째·넷째 토요일'}[row.saturday_weeks||'all']||'토요일'):'',period=window.ClinicAdminModel.scheduleLabel(row);
-              const line=make('div',undefined,'schedule-weekly-row');line.append(make('span',weekdays[row.weekday]+'요일'+week+' · '+period),editButton(row,name+' '+weekdays[row.weekday]+'요일 일정'));list.append(line);
+          for(const [id,items] of Array.from(groups).sort((a,b)=>doctors.findIndex(d=>String(d.id)===a[0])-doctors.findIndex(d=>String(d.id)===b[0]))){
+            const name=doctors.find(doctor=>String(doctor.id)===id)?.name||'원장 정보 확인 필요',group=make('details',undefined,'schedule-weekly-group');
+            group.append(make('summary',name+' · '+items.length+'개 일정'));
+            const scroll=make('div',undefined,'schedule-table-scroll');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label',name+' 정기 진료 일정 표');
+            const table=make('table',undefined,'schedule-admin-table schedule-weekly-table');table.append(make('caption',name+' 정기 진료 일정','sr-only'));
+            const head=make('thead'),headRow=make('tr');
+            const days=[1,2,3,4,5,6];if(items.some(row=>Number(row.weekday)===0))days.push(0);
+            for(const label of ['구분',...days.map(day=>weekdays[day]+'요일')]){const th=make('th',label);th.scope='col';headRow.append(th);}head.append(headRow);table.append(head);
+            const body=make('tbody');
+            const modeRow=make('tr'),weeksRow=make('tr'),actionsRow=make('tr');
+            for(const [tr,label] of [[modeRow,'진료 구분'],[weeksRow,'토요일 주차'],[actionsRow,'관리']]){const th=make('th',label);th.scope='row';tr.append(th);body.append(tr);}
+            for(const day of days){
+              const row=items.find(item=>Number(item.weekday)===day);
+              if(!row){modeRow.append(make('td','미등록','schedule-not-applicable'));weeksRow.append(make('td','—','schedule-not-applicable'));actionsRow.append(make('td','—','schedule-not-applicable'));continue;}
+              const modeCell=make('td'),mode=make('select');mode.setAttribute('aria-label',name+' '+weekdays[row.weekday]+'요일 진료 구분');
+              for(const [value,label] of Object.entries({morning:'오전 진료',afternoon:'오후 진료',until_five:'오후 5시까지',full:Number(row.weekday)===6?'종일 · ~5시':'종일 · ~7시'})){const option=make('option',label);option.value=value;mode.append(option);}
+              mode.value=window.ClinicAdminModel.scheduleMode(row);mode.disabled=!available||typeof onSave!=='function';modeCell.append(mode);
+              const status=make('span','','schedule-inline-status');status.setAttribute('role','status');modeCell.append(status);modeRow.append(modeCell);
+              const weeksCell=make('td');let weeks;
+              if(Number(row.weekday)===6){weeks=make('select');weeks.setAttribute('aria-label',name+' 토요일 주차');
+                for(const [value,label] of Object.entries({all:'매주 토요일',first_third:'첫째·셋째 토요일',second_fourth:'둘째·넷째 토요일'})){const option=make('option',label);option.value=value;weeks.append(option);}
+                weeks.value=row.saturday_weeks||'all';weeks.disabled=mode.disabled;weeksCell.append(weeks);
+              }else weeksCell.append(make('span','—','schedule-not-applicable'));
+              weeksRow.append(weeksCell);const actions=make('td');actions.append(editButton(row,name+' '+weekdays[row.weekday]+'요일 일정'));actionsRow.append(actions);
+              let saving=false;
+              async function saveInline(){
+                if(saving||!available||typeof onSave!=='function')return;
+                saving=true;status.textContent='저장 중…';status.dataset.state='saving';
+                const controls=['button','input','select'].flatMap(tag=>Array.from(stack.querySelectorAll(tag))).map(node=>[node,node.disabled]);
+                controls.forEach(([node])=>node.disabled=true);
+                try{await onSave('weekly',{doctor_id:row.doctor_id,weekday:row.weekday,period:mode.value,saturday_weeks:weeks?.value||'all'},row);status.textContent='저장되었습니다.';status.dataset.state='saved';}
+                catch(error){mode.value=window.ClinicAdminModel.scheduleMode(row);if(weeks)weeks.value=row.saturday_weeks||'all';status.textContent=error.message||'저장하지 못했습니다.';status.dataset.state='error';}
+                finally{saving=false;controls.forEach(([node,disabled])=>node.disabled=disabled);}
+              }
+              mode.onchange=saveInline;if(weeks)weeks.onchange=saveInline;
             }
-            details.append(list);contents.append(details);
+            table.append(body);scroll.append(table);group.append(scroll);contents.append(group);
           }
           return;
         }
         const scroll=make('div',undefined,'schedule-table-scroll');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label',def.title+' 표');
         const table=make('table',undefined,'schedule-admin-table');table.append(make('caption',def.title,'sr-only'));
         const fields=def.fields.filter(field=>field.key!=='initial'&&field.type!=='hidden'),head=make('thead'),headRow=make('tr');
+        if(key==='doctors'){const th=make('th','표시 순서');th.scope='col';headRow.append(th);contents.append(make('p','위·아래 버튼으로 순서를 바꾸면 바로 저장됩니다. 순서 변경 시 검색어를 비워 주세요.','schedule-inline-hint'));}
         for(const field of fields){const th=make('th',field.label);th.scope='col';headRow.append(th);}
         const actionHead=make('th','작업');actionHead.scope='col';headRow.append(actionHead);head.append(headRow);table.append(head);
         const body=make('tbody');
         for(const row of rows){
           const tr=make('tr');
+          if(key==='doctors'){
+            const cell=make('td',undefined,'schedule-order-cell'),index=doctors.findIndex(doctor=>String(doctor.id)===String(row.id));cell.append(make('span',String(index+1),'schedule-order-number'));
+            for(const [step,label,glyph] of [[-1,'위로 이동','↑'],[1,'아래로 이동','↓']]){
+              const button=make('button',glyph,'button schedule-order-button');button.type='button';button.setAttribute('aria-label',row.name+' '+label);
+              button.disabled=!available||typeof onReorder!=='function'||terms.length>0||index+step<0||index+step>=doctors.length;
+              button.onclick=async()=>{
+                const ids=doctors.map(doctor=>String(doctor.id));[ids[index],ids[index+step]]=[ids[index+step],ids[index]];
+                const controls=['button','input','select'].flatMap(tag=>Array.from(stack.querySelectorAll(tag))).map(node=>[node,node.disabled]);controls.forEach(([node])=>node.disabled=true);
+                orderStatus.textContent='순서를 저장하는 중입니다…';orderStatus.dataset.state='saving';
+                try{await onReorder(ids);}
+                catch(error){orderStatus.textContent=error.message||'순서를 저장하지 못했습니다.';orderStatus.dataset.state='error';}
+                finally{controls.forEach(([node,disabled])=>node.disabled=disabled);}
+              };
+              cell.append(button);
+            }
+            tr.append(cell);
+          }
           for(const field of fields){
             const td=make('td');
             if(field.type==='color'){

@@ -16,6 +16,30 @@
 .schedule-color-swatch{display:inline-block;width:24px;height:24px;border:1px solid #0002;border-radius:50%;vertical-align:middle}
 .schedule-doctor-photo{display:block;width:48px;height:48px;object-fit:cover;border-radius:50%;border:1px solid #e9e9ef}
 .schedule-weekly-group{margin-top:10px;border:1px solid #e9e9ef;border-radius:10px;overflow:hidden}
+.schedule-weekly-group h4{margin:0;padding:14px 16px;background:#f0f4fe;font-size:15px;font-weight:700;border-bottom:1px solid #e0e6f0}
+.schedule-inline-hint{margin:0 0 14px;font-size:13px;color:#657184;line-height:1.6}
+.schedule-weekly-table{min-width:860px;table-layout:fixed;text-align:center}
+.schedule-weekly-table th:first-child{width:90px}
+.schedule-weekly-table td{min-width:0;max-width:none;padding:12px 8px;vertical-align:top;border-left:1px solid #edf0f6}
+.schedule-weekly-table thead th{color:#30343a;font-size:14px;text-align:center}
+.schedule-weekly-table tbody th{font-size:12px;color:#657184;vertical-align:middle}
+.schedule-weekly-group summary{background:#f0f4fe}
+.schedule-weekly-group[open] summary{border-bottom:1px solid #e0e6f0}
+.schedule-weekly-table select{width:100%;min-height:42px;padding:8px 10px;border:1px solid #d5ddec;border-radius:8px;background:#fff;color:#30343a;font:inherit}
+.schedule-weekly-table select:focus-visible{outline:2px solid #2b55ed;outline-offset:2px}
+.schedule-weekly-table select:disabled{opacity:.6;cursor:wait}
+.schedule-inline-status{display:block;margin-top:4px;font-size:12px;line-height:1.5;max-width:300px;color:#657184}
+.schedule-inline-status:empty{display:none}
+.schedule-inline-status[data-state=saved]{color:#227344}
+.schedule-inline-status[data-state=error]{color:#bf3346}
+.schedule-not-applicable{color:#a1a8b4}
+.schedule-order-cell{white-space:nowrap}
+.schedule-order-number{display:inline-block;min-width:20px;margin-right:8px;font-weight:700}
+.schedule-order-cell .schedule-order-button{min-width:34px;padding:5px 8px;margin-right:4px;font-size:18px}
+.schedule-order-button:disabled{opacity:.3}
+.schedule-order-status{margin:12px 0 0;font-size:13px;color:#657184}
+.schedule-order-status:empty{display:none}
+.schedule-order-status[data-state=error]{color:#bf3346}
 .schedule-weekly-group summary{cursor:pointer;padding:12px 14px;font-weight:700;font-size:15px}
 .schedule-weekly-list{padding:0 14px 10px}
 .schedule-weekly-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #e9e9ef;font-size:14px}

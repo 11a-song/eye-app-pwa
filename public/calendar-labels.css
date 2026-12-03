@@ -12,11 +12,17 @@
 .schedule-calendar-card .calendar-week>button[data-day]:not(.closure-band):nth-child(-n+6)::before,.schedule-calendar-card .calendar-week>.calendar-outside:nth-child(-n+6)::before{top:24px}
 .schedule-calendar-card .calendar-outside{align-items:flex-start;line-height:32px;padding-top:8px;min-height:68px}
 .schedule-calendar-card .calendar-doctor-filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 -8px 24px;padding:4px 2px;max-width:none}
-.calendar-doctor-filters .doctor-filter{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;min-width:0;min-height:38px;padding:9px 10px;border:1px solid #50545a;background:#fff;color:#404348;font-size:14px;white-space:nowrap;box-shadow:none;transform:none;outline:none}
+.calendar-doctor-filters .doctor-filter{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;min-width:0;min-height:38px;padding:9px 10px;border:1px solid #50545a;background:#fff;color:var(--text);font-size:14px;white-space:nowrap;box-shadow:none;transform:none;outline:none}
 .calendar-doctor-filters .doctor-filter[aria-pressed=true]{font-size:14px;border-color:#35383d;box-shadow:inset 0 0 0 1px #35383d;transform:none;outline:none;text-decoration:underline;text-underline-offset:4px}
 .calendar-doctor-filters .doctor-filter:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .doctor-filter-dot{flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:var(--doctor-color)}
-.schedule-calendar-card{padding-top:40px}
+.schedule-calendar-card{padding-top:0}
+.schedule-calendar-top{margin-inline:-24px;padding:40px 24px 24px;border-radius:28px 28px 0 0;background:linear-gradient(180deg,#2b55ed 0%,#fff 100%)}
+.schedule-calendar-top .calendar-doctor-filters{margin-bottom:0}
+.schedule-calendar-top .calendar-head strong{color:#fff}
+.schedule-calendar-top .calendar-head .icon-button{background:transparent;border-color:#ffffffa6;color:#fff}
+.schedule-calendar-top .calendar-head .icon-button:disabled{opacity:.3;cursor:default}
+@media(max-width:360px){.schedule-calendar-top{margin-inline:-18px;padding-inline:18px}}
 .calendar-doctor-filters .doctor-filter{border-color:#d8dce2}
 .calendar-doctor-filters .doctor-filter[aria-pressed=true]{border-color:#c0c6cf;box-shadow:inset 0 0 0 1px #c0c6cf}
 @media(max-width:360px){.calendar-day-caption small{font-size:9px}.calendar-doctor-filters .doctor-filter{padding-inline:8px}}

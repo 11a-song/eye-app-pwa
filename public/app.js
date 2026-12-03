@@ -11,6 +11,9 @@ function safeContentUrl(value){
   try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password?url.href:'';}catch{return '';}
 }
 let calendarMonth=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}));
+function scheduleMonthAllowed(date,reference=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}))){
+  return Math.abs(date.getFullYear()*12+date.getMonth()-reference.getFullYear()*12-reference.getMonth())<=1;
+}
 let selectedDate=new Date(calendarMonth),scheduleData={doctors:[],schedules:[],closures:[]};
 let scheduleState='idle',scheduleDoctor=null,scheduleLoadedAt=0,scheduleRequest,scheduleGeneration=0,hasSelectedDay=false;
 $('#main').innerHTML=(window.ClinicEyeTips?.render()||'')+schedule();
@@ -48,7 +51,11 @@ document.addEventListener('click',event=>{
     calendar();
     return;
   }
-  if(button.dataset.month){calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+Number(button.dataset.month),1);selectedDate=new Date(calendarMonth);hasSelectedDay=false;setScheduleSheet(false);calendar();}
+  if(button.dataset.month){
+    const nextMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+Number(button.dataset.month),1);
+    if(!scheduleMonthAllowed(nextMonth))return;
+    calendarMonth=nextMonth;selectedDate=new Date(calendarMonth);hasSelectedDay=false;setScheduleSheet(false);calendar();
+  }
   if(button.dataset.day){selectedDate=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),Number(button.dataset.day));hasSelectedDay=true;calendar();$('#schedule-sheet-body').scrollTop=0;setScheduleSheet(true);}
 });
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('.schedule-bottom-sheet').dataset.expanded==='true'){setScheduleSheet(false);$('[data-sheet-toggle]').focus({preventScroll:true});}});

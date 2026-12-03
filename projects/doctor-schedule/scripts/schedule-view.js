@@ -1,5 +1,5 @@
 function schedule() {
-  return `<section class="schedule-calendar-card"><div class="calendar-head"><button class="icon-button" data-month="-1" aria-label="이전 달">${icon('back')}</button><strong id="month-label"></strong><button class="icon-button" data-month="1" aria-label="다음 달">${icon('arrow')}</button></div><div class="doctor-filters calendar-doctor-filters" id="doctor-filters" role="group" aria-label="원장별 일정 선택"></div><div class="calendar" id="calendar" aria-label="날짜 선택"></div><p class="schedule-calendar-notice">휴진 일정은 최대한 신속히 안내드리고 있으나, 갑작스러운 사정으로 변경될 수 있으니 내원전 다시 한번 확인 부탁드립니다.</p><section id="doctor-timetables" class="doctor-timetables" aria-label="원장별 정기 진료시간표" hidden></section></section><section class="schedule-hours-panel"><h2>병원 진료시간</h2><dl class="schedule-hours-list" id="schedule-hours"></dl></section><aside class="schedule-day-panel schedule-bottom-sheet" data-expanded="false" aria-label="선택한 날짜의 일정"><header class="schedule-sheet-header"><button class="schedule-sheet-toggle" data-sheet-toggle type="button" aria-expanded="false" aria-controls="schedule-sheet-body" disabled><span class="schedule-sheet-handle" aria-hidden="true"></span><span id="sheet-prompt">날짜를 선택하면 진료 일정이 표시됩니다.</span><strong id="selected-label" hidden></strong></button><button type="button" class="schedule-sheet-close" data-sheet-close aria-label="일정 접기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header><div class="schedule-sheet-body" id="schedule-sheet-body" inert><div id="schedule-detail" aria-live="polite"></div></div></aside>`;
+  return `<section class="schedule-calendar-card"><div class="schedule-calendar-top"><div class="calendar-head"><button class="icon-button" data-month="-1" aria-label="이전 달">${icon('back')}</button><strong id="month-label"></strong><button class="icon-button" data-month="1" aria-label="다음 달">${icon('arrow')}</button></div><div class="doctor-filters calendar-doctor-filters" id="doctor-filters" role="group" aria-label="원장별 일정 선택"></div></div><div class="calendar" id="calendar" aria-label="날짜 선택"></div><p class="schedule-calendar-notice">휴진 일정은 최대한 신속히 안내드리고 있으나, 갑작스러운 사정으로 변경될 수 있으니 내원전 다시 한번 확인 부탁드립니다.</p><section id="doctor-timetables" class="doctor-timetables" aria-label="원장별 정기 진료시간표" hidden></section></section><section class="schedule-hours-section" aria-labelledby="clinic-hours-heading"><h2 id="clinic-hours-heading" class="timetable-heading">병원 진료시간</h2><div class="schedule-hours-panel"><dl class="schedule-hours-list" id="schedule-hours"></dl></div></section><div class="schedule-sheet-backdrop" aria-hidden="true"></div><aside class="schedule-day-panel schedule-bottom-sheet" data-expanded="false" aria-label="선택한 날짜의 일정"><header class="schedule-sheet-header"><button class="schedule-sheet-toggle" data-sheet-toggle type="button" aria-expanded="false" aria-controls="schedule-sheet-body" disabled><span class="schedule-sheet-handle" aria-hidden="true"></span><span id="sheet-prompt">날짜를 선택하면 진료 일정이 표시됩니다.</span><strong id="selected-label" hidden></strong></button><button type="button" class="schedule-sheet-close" data-sheet-close aria-label="일정 접기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header><div class="schedule-sheet-body" id="schedule-sheet-body" inert><div id="schedule-detail" aria-live="polite"></div></div></aside>`;
 }
 function renderDoctorFilters(){
   const name=doctor=>doctor.name.replace(/\s*원장\s*$/,'').trim();
@@ -41,7 +41,9 @@ function doctorColor(doctor) {
   return /^#[0-9a-f]{6}$/i.test(doctor?.color || '') ? doctor.color : colors[doctor?.color] || colors.blue;
 }
 function selectedSchedule(date,doctorId='') {
-  return { entries: window.ClinicSchedule.entries(scheduleData,date,doctorId), closures: window.ClinicSchedule.closuresOn(scheduleData,date,doctorId) };
+  const order=new Map(orderedScheduleDoctors().map((doctor,index)=>[String(doctor.id),index]));
+  const sorted=rows=>rows.slice().sort((a,b)=>(order.get(String(a.doctorId))??Infinity)-(order.get(String(b.doctorId))??Infinity));
+  return { entries: sorted(window.ClinicSchedule.entries(scheduleData,date,doctorId)), closures: sorted(window.ClinicSchedule.closuresOn(scheduleData,date,doctorId)) };
 }
 function renderScheduleDetail() {
   const detail = $('#schedule-detail');
@@ -90,6 +92,8 @@ function renderScheduleHours() {
 }
 function calendar() {
   const year = calendarMonth.getFullYear(), month = calendarMonth.getMonth();
+  $('[data-month="-1"]').disabled=!scheduleMonthAllowed(new Date(year,month-1,1));
+  $('[data-month="1"]').disabled=!scheduleMonthAllowed(new Date(year,month+1,1));
   renderDoctorFilters();
   renderWeeklyTimetables();
   renderScheduleHours();
@@ -137,6 +141,6 @@ function calendar() {
     html+=`<div class="calendar-week" style="--calendar-work-row:${lanes.length+2}">${cells}${bands}${workCells}</div>`;
   }
   $('#calendar').innerHTML = html;
-  $('#selected-label').textContent = new Intl.DateTimeFormat(language === 'ko' ? 'ko-KR' : language === 'zh' ? 'zh-CN' : 'en-US',{month:'long',day:'numeric',weekday:'short'}).format(selectedDate);
+  $('#selected-label').textContent = new Intl.DateTimeFormat(language === 'ko' ? 'ko-KR' : language === 'zh' ? 'zh-CN' : 'en-US',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(selectedDate);
   renderScheduleDetail();
 }

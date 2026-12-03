@@ -1,37 +1,65 @@
 [hidden]{display:none!important}
 .schedule-view{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
-.schedule-view .schedule-bottom-sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,480px);z-index:40;margin:0;padding:0;border-radius:24px 24px 0 0;background:#0b1738;color:#fff;box-shadow:0 -5px 24px #18263526;scroll-margin:0;padding-bottom:env(safe-area-inset-bottom)}
+.schedule-view .schedule-bottom-sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,480px);z-index:40;margin:0;padding:0;border-radius:24px 24px 0 0;background:#fff;color:var(--text);box-shadow:0 -5px 24px #18263526;scroll-margin:0;padding-bottom:env(safe-area-inset-bottom)}
 .schedule-sheet-header{position:relative;min-height:82px;padding:0 18px}
-.schedule-sheet-toggle{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;width:100%;min-width:0;min-height:82px;padding:21px 48px 12px 0;border:0;background:none;color:#fff;text-align:left}
+.schedule-sheet-toggle{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;width:100%;min-width:0;min-height:82px;padding:21px 48px 12px 0;border:0;background:none;color:var(--text);text-align:left}
 .schedule-sheet-toggle:disabled{opacity:1;cursor:default}
 .schedule-sheet-handle{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:38px;height:4px;border-radius:4px;background:#aeb6c2}
-#sheet-prompt{font-size:15px;color:#fff;width:100%;text-align:center}
+#sheet-prompt{font-size:15px;color:#fff;max-width:100%;padding:10px 18px;border-radius:999px;background:#2b55ed;text-align:center;line-height:1.5}
 .schedule-bottom-sheet[data-expanded=false] .schedule-sheet-toggle:disabled{padding-inline:0;align-items:center}
-.schedule-sheet-toggle strong{font-size:25px;line-height:1.4;font-weight:700}
-.schedule-sheet-close{position:absolute;right:18px;top:50%;transform:translateY(-50%);z-index:1;display:grid;place-items:center;border:1px solid #a4adba;border-radius:50%;background:transparent;color:#fff;width:36px;height:36px;padding:7px}
+.schedule-sheet-toggle strong{font-size:22px;line-height:1.4;font-weight:700;letter-spacing:-.5px}
+.schedule-sheet-close{position:absolute;right:18px;top:50%;transform:translateY(-50%);z-index:1;display:grid;place-items:center;border:1px solid #a4adba;border-radius:50%;background:transparent;color:var(--text);width:36px;height:36px;padding:7px}
 .schedule-sheet-close svg{width:20px;height:20px;stroke-width:2}
 .schedule-view .schedule-bottom-sheet{transform:translate(-50%,var(--sheet-drag,0px));transition:transform .2s ease}
 .schedule-view .schedule-bottom-sheet[data-dragging=true]{transition:none}
 .schedule-sheet-body{min-height:0;max-height:0;overflow:hidden;visibility:hidden;padding:0 20px;transition:max-height .28s ease,padding-bottom .28s ease;overscroll-behavior-y:contain;scrollbar-width:thin}
 .schedule-bottom-sheet[data-expanded=true] .schedule-sheet-body{max-height:45dvh;overflow-y:auto;visibility:visible;padding-bottom:20px}
 .schedule-sheet-body .schedule-entry:last-child{margin-bottom:0}
-.schedule-view .schedule-bottom-sheet .schedule-entry{position:relative;background:transparent;color:#fff;border:0;border-radius:0;padding:24px 0 24px 88px;margin:0;min-height:120px}
-.schedule-view .schedule-bottom-sheet .schedule-entry+.schedule-entry{border-top:1px solid #ffffff40;margin-top:0}
-.schedule-bottom-sheet .schedule-portrait{position:absolute;left:0;top:50%;transform:translateY(-50%);width:72px;height:72px;margin:0;border:2px solid #ffffff40;background:#fff}
-.schedule-view .schedule-bottom-sheet .schedule-doctor{gap:6px;color:#fff}
-.schedule-view .schedule-bottom-sheet .schedule-time,.schedule-view .schedule-bottom-sheet .schedule-time strong,.schedule-view .schedule-bottom-sheet .schedule-entry .schedule-time>span,.schedule-view .schedule-bottom-sheet .schedule-entry .doctor-title{color:#fff}
-.schedule-view .schedule-bottom-sheet .period-tag{background:transparent;border-color:#ffffffb3;color:#fff}
+.schedule-view .schedule-bottom-sheet .schedule-entry{position:relative;background:transparent;color:var(--text);border:0;border-radius:0;padding:24px 0 24px 72px;margin:0;min-height:112px}
+.schedule-view .schedule-bottom-sheet .schedule-entry+.schedule-entry{border-top:1px solid #dde4ed;margin-top:0}
+.schedule-bottom-sheet .schedule-portrait{position:absolute;left:0;top:50%;transform:translateY(-50%);width:56px;height:56px;margin:0;border:2px solid #dde4ed;background:#fff}
+.schedule-view .schedule-bottom-sheet .schedule-doctor{gap:6px;color:var(--text)}
+.schedule-bottom-sheet .schedule-doctor>strong{font-size:18px;font-weight:700;line-height:1.5}
+.schedule-bottom-sheet .schedule-doctor .doctor-title{font-size:12px;font-weight:400}
+.schedule-view .schedule-bottom-sheet .schedule-time{font-size:16px}
+.schedule-view .schedule-bottom-sheet .schedule-time>span{font-size:12px}
+.schedule-view .schedule-bottom-sheet .schedule-time strong{font-weight:400}
+.schedule-view .schedule-bottom-sheet .period-tag{font-size:11px}
+.schedule-view .schedule-bottom-sheet .schedule-time,.schedule-view .schedule-bottom-sheet .schedule-time strong,.schedule-view .schedule-bottom-sheet .schedule-entry .schedule-time>span,.schedule-view .schedule-bottom-sheet .schedule-entry .doctor-title{color:var(--text)}
+.schedule-view .schedule-bottom-sheet .period-tag{background:transparent;border-color:#aab7cafb3;color:var(--text)}
 .schedule-view .schedule-bottom-sheet .schedule-time{margin-top:4px;line-height:1.5}
-.schedule-bottom-sheet .empty,.schedule-bottom-sheet .empty p,.schedule-bottom-sheet .empty svg{color:#fff}
-.schedule-bottom-sheet .empty h2{color:#fff}
+.schedule-bottom-sheet .empty,.schedule-bottom-sheet .empty p,.schedule-bottom-sheet .empty svg{color:var(--text)}
+.schedule-bottom-sheet .empty h2{color:var(--text)}
 @media(prefers-reduced-motion:reduce){.schedule-sheet-body,.schedule-view .schedule-bottom-sheet{transition:none}}
 @media(max-width:360px){.schedule-sheet-body{padding-inline:16px}.schedule-sheet-toggle strong{font-size:22px}#sheet-prompt{font-size:13px}}
+.schedule-sheet-backdrop{position:fixed;inset:0;z-index:30;background:rgba(10,18,32,.44);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility .25s ease}
+.schedule-view:has(.schedule-bottom-sheet[data-expanded=true]) .schedule-sheet-backdrop{opacity:1;visibility:visible}
+@media(prefers-reduced-motion:reduce){.schedule-sheet-backdrop{transition:none}}
 
 /* The white content sheet scrolls over the stationary blue brand header. */
-.app-shell:has(.schedule-view){background:#2b55ed;isolation:isolate;padding-top:calc(60px + env(safe-area-inset-top))}
-.schedule-brand-header{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:0;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;width:min(100%,480px);height:calc(92px + env(safe-area-inset-top));padding:calc(12px + env(safe-area-inset-top)) 24px 36px;background:#2b55ed;color:#fff}
-.schedule-brand-header img{display:block;width:160px;height:36px;object-fit:contain;object-position:left center;filter:brightness(0) invert(1)}
+.app-shell:has(.schedule-view){background:#fff;isolation:isolate;padding-top:calc(60px + env(safe-area-inset-top))}
+.schedule-brand-header{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:0;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;width:min(100%,480px);height:calc(92px + env(safe-area-inset-top));padding:calc(12px + env(safe-area-inset-top)) 24px 36px;background:#fff;color:var(--text)}
+.schedule-brand-header img{display:block;width:160px;height:36px;object-fit:contain;object-position:left center;filter:none}
 .schedule-brand-header h1{margin:0;white-space:nowrap;font-size:16px;font-weight:400;line-height:36px}
 .schedule-view{position:relative;z-index:1;margin-top:0;border-radius:28px 28px 0 0;background:#fff;min-height:calc(100dvh - 60px - env(safe-area-inset-top))}
 .schedule-footer{position:relative;z-index:1;background:#fff}
 @media(max-width:360px){.schedule-brand-header{padding-inline:18px}.schedule-brand-header img{width:145px}.schedule-brand-header h1{font-size:16px}}
+.schedule-header-actions{display:flex;align-items:center;gap:8px}
+.schedule-header-actions>a,.schedule-header-actions>button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:5px 12px;border:1px solid #d8deea;border-radius:999px;background:#fff;color:#2b55ed;font-size:14px;line-height:1.4}
+.clinic-contact-popover{position:fixed;inset:76px 16px auto;width:min(320px,calc(100% - 32px));margin-inline:auto;padding:20px;border:1px solid #e2e7ef;border-radius:20px;background:#fff;color:var(--text);box-shadow:0 12px 40px #0b173830}
+.clinic-contact-popover::backdrop{background:#0b173830}
+.clinic-contact-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.clinic-contact-heading h2{margin:0;font-size:20px}.clinic-contact-heading button{width:32px;height:32px;border:0;border-radius:50%;background:#f0f4fe;color:var(--text);font-size:24px;line-height:1}
+.clinic-contact-button{display:flex;align-items:center;gap:12px;min-height:84px;margin-top:12px;padding:16px;border:1px solid transparent;border-radius:16px;transition:transform .15s ease,filter .15s ease;box-shadow:0 4px 10px #142e5410}
+.clinic-contact-button.contact-phone{background:#2b55ed;color:#fff}
+.clinic-contact-button.contact-kakao{background:#fee500;color:var(--text);border-color:#ead200}
+.contact-channel-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:#ffffff26}
+.contact-kakao .contact-channel-icon{background:#30261b12}
+.contact-channel-icon svg{width:25px;height:25px;stroke-width:1.8}
+.contact-button-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.contact-button-copy strong{font-size:17px;font-weight:700;line-height:1.4}
+.contact-button-copy small{font-size:12px;font-weight:400;line-height:1.5;opacity:.85}
+.contact-button-arrow{font-size:23px;line-height:1}
+.clinic-contact-button:hover{filter:brightness(.96)}
+.clinic-contact-button:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){.clinic-contact-button{transition:none}}

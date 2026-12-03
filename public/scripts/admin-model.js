@@ -66,5 +66,10 @@
     const saturday=row.schedule_date?new Date(row.schedule_date+'T12:00:00').getDay()===6:Number(row.weekday)===6;
     return saturday?'종일 진료 · 오후 5시까지':'종일 진료 · 오후 7시까지';
   }
-  window.ClinicAdminModel={definitions,payload,safeUrl,scheduleMode,scheduleLabel};
+  function orderDoctors(doctors){
+    const fallback=['정진호','이택관','심종우','최한솔','이정진'];
+    const rank=d=>{if(d.sort_order!==null&&d.sort_order!==undefined&&Number.isInteger(Number(d.sort_order)))return Number(d.sort_order);const at=fallback.indexOf(d.name.replace(/\s*원장\s*$/,'').trim());return 100000+(at<0?fallback.length:at);};
+    return doctors.slice().sort((a,b)=>rank(a)-rank(b)||Number(a.id)-Number(b.id));
+  }
+  window.ClinicAdminModel={definitions,payload,safeUrl,scheduleMode,scheduleLabel,orderDoctors};
 }());

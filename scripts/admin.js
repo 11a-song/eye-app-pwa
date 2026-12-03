@@ -13,6 +13,8 @@
     if(error?.code==='23505')return '같은 원장·날짜 또는 같은 구분의 항목이 이미 있습니다. 기존 항목을 편집해 주세요.';
     if(error?.code==='42501')return '저장 권한이 없습니다. 관리자 역할과 DB 정책을 확인해 주세요.';
     if(error?.code==='23514')return '진료 구분을 저장하지 못했습니다. 오후진료를 처음 사용하는 경우 DB 진료 구분 업데이트가 필요합니다.';
+    if(error?.code==='PGRST202')return '원장 순서 저장 기능의 DB 설정이 필요합니다. sql/20261203-doctor-order.sql을 적용해 주세요.';
+    if(error?.code==='40001')return '원장 목록이 변경되었습니다. 새로고침 후 순서를 다시 조정해 주세요.';
     if(['42P01','PGRST205'].includes(error?.code))return '필요한 테이블이 아직 준비되지 않았습니다. 새 프로젝트의 DB 설정을 확인해 주세요.';
     if(error?.message==='Invalid login credentials')return '이메일 또는 비밀번호를 확인해 주세요.';
     return error?.message||'요청을 처리하지 못했습니다. 인터넷 연결을 확인해 주세요.';
@@ -75,7 +77,7 @@
         const results=await Promise.allSettled(scheduleKeys.map(name=>readAll(definitions[name].table)));
         if(version!==loadVersion||key!==current||!verified)return;
         results.forEach((result,index)=>{const name=scheduleKeys[index];if(result.status==='fulfilled')scheduleData[name]=result.value;else scheduleErrors[name]=errorText(result.reason);});
-        doctors=scheduleData.doctors||[];loading=false;$('#list-status').textContent=Object.keys(scheduleErrors).length?'일부 목록을 조회하지 못했습니다. 해당 항목은 편집할 수 없습니다.':'';render();
+        doctors=window.ClinicAdminModel.orderDoctors(scheduleData.doctors||[]);scheduleData.doctors=doctors;loading=false;$('#list-status').textContent=Object.keys(scheduleErrors).length?'일부 목록을 조회하지 못했습니다. 해당 항목은 편집할 수 없습니다.':'';render();
       }catch(error){if(version!==loadVersion)return;loading=false;$('#list-status').textContent=errorText(error);render(true);}
       return;
     }
@@ -101,7 +103,7 @@
     if(loading){root.append(el('p','목록을 불러오는 중입니다.','empty-state'));return;}
     if(failed)return;
     if(current==='schedule'){
-      window.ClinicAdminSchedule.render(root,{data:scheduleData,errors:scheduleErrors,queries:scheduleQueries,canEdit:verified&&!working,definitions,safeUrl,onEdit:(key,row)=>openEditor(row,key)});
+      window.ClinicAdminSchedule.render(root,{data:scheduleData,errors:scheduleErrors,queries:scheduleQueries,canEdit:verified&&!working,definitions,safeUrl,onEdit:(key,row)=>openEditor(row,key),onSave:saveScheduleInline,onReorder:reorderScheduleDoctors});
       return;
     }
     const query=$('#search').value.trim().toLocaleLowerCase();
@@ -121,6 +123,30 @@
     const pager=$('#pagination');const prev=el('button','이전','button'),next=el('button','다음','button');prev.disabled=page===0;next.disabled=page===pages-1;prev.onclick=()=>{page--;render();};next.onclick=()=>{page++;render();};pager.append(prev,el('span',`${page+1} / ${pages} · ${matches.length}개`),next);
   }
   function preview(row){$('#preview-title').textContent=titleOf(row);const target=$('#preview-content');target.replaceChildren(el('p',describe(row)));const url=safeUrl(row.image_url||row.photo_url||row.profile_photo_url,true);if(url){const img=el('img');img.src=url;img.alt='등록 이미지';target.prepend(img);}$('#preview').showModal();}
+  async function saveScheduleInline(key,values,row){
+    if(!verified||working||loading||key!=='weekly')throw Error('관리자 상태를 확인한 후 다시 시도해 주세요.');
+    working=true;$('#refresh').disabled=true;
+    try{
+      await requireAdmin();
+      const normalized=payload(definitions.weekly,values);
+      await window.ClinicAdminStore.save(client,key,values,row);
+      Object.assign(row,normalized);
+      $('#list-status').textContent='정기 진료 일정을 저장했습니다. 공개 달력은 다음 조회 때 반영됩니다.';
+    }catch(error){throw Error(errorText(error));}
+    finally{working=false;$('#refresh').disabled=!verified||loading;}
+  }
+  async function reorderScheduleDoctors(ids){
+    if(!verified||working||loading)throw Error('관리자 상태를 확인한 후 다시 시도해 주세요.');
+    working=true;$('#refresh').disabled=true;
+    try{
+      await requireAdmin();await window.ClinicAdminStore.reorderDoctors(client,ids);
+      ids.forEach((id,index)=>{const doctor=scheduleData.doctors.find(row=>String(row.id)===String(id));if(doctor)doctor.sort_order=index;});
+      doctors=window.ClinicAdminModel.orderDoctors(scheduleData.doctors);scheduleData.doctors=doctors;
+      $('#list-status').textContent='원장 표시 순서를 저장했습니다.';
+    }catch(error){throw Error(errorText(error));}
+    finally{working=false;$('#refresh').disabled=!verified||loading;}
+    render();
+  }
   function openEditor(row,key=current){
     if(!verified||working)return;
     editingKey=key;const def=definitions[key];editing=row?{...row}:null;dirty=false;form.reset();fields.replaceChildren();$('#editor-error').textContent='';$('#delete').hidden=!row||def.storage;

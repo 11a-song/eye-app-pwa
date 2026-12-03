@@ -21,5 +21,11 @@
     const result=await client.from(def.table).delete().eq(id,original[id]).select(id).single();
     if(result.error)throw result.error;if(!result.data)throw Error('삭제 결과를 확인하지 못했습니다.');return result.data;
   }
-  window.ClinicAdminStore={verify,save,remove};
+  async function reorderDoctors(client,ids){
+    if(!Array.isArray(ids)||!ids.length||ids.some(id=>!Number.isSafeInteger(Number(id))||Number(id)<1)||new Set(ids.map(String)).size!==ids.length)throw Error('원장 순서를 확인해 주세요.');
+    await verify(client);
+    const result=await client.rpc('reorder_doctors',{doctor_ids:ids.map(Number)});
+    if(result.error)throw result.error;
+  }
+  window.ClinicAdminStore={verify,save,remove,reorderDoctors};
 }());

@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..'),read=file=>fs.readFileSync(path.join(root,file),'utf8');
 for(const file of ['app.js','sw.js','config.js','scripts/schedule-view.js','scripts/timetable.js','scripts/schedule-model.js','scripts/schedule-source.js'])new vm.Script(read(file),{filename:file});
-for(const match of read('index.html').matchAll(/(?:src|href)="([^"#:]+)"/g))assert.ok(fs.existsSync(path.join(root,match[1])),'missing asset '+match[1]);
+for(const match of read('index.html').matchAll(/(?:src|href)="([^"#:]+)"/g)){if(/^(?:https?:|tel:)/.test(match[1]))continue;assert.ok(fs.existsSync(path.join(root,match[1])),'missing asset '+match[1]);}
 assert.ok(!read('index.html').includes('../'),'runtime has no parent dependency');
 const nodes=new Map(),handlers={},windowEvents={},queries=[];
 let scrollCalls=0;
@@ -35,15 +35,18 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   vm.runInContext('scheduleData.doctors=orderedDoctors;renderDoctorFilters()',context);
   let previousButton=-1;for(const name of ['전체','정진호','이택관','심종우','최한솔','이정진']){const at=node('#doctor-filters').innerHTML.indexOf(name+'</button>');assert.ok(at>previousButton,'requested doctor order: '+name);previousButton=at;}
   context.originalDoctors=originalDoctors;
+  assert.deepEqual(Array.from(vm.runInContext("scheduleData.doctors=[{id:'1',name:'정진호',sortOrder:1},{id:'2',name:'이택관',sortOrder:0}];orderedScheduleDoctors().map(d=>d.id)",context)),['2','1'],'saved doctor order takes priority over the original name order');
   vm.runInContext("scheduleData.doctors=originalDoctors.concat([{id:'2',name:'다른 원장',color:'#22a396',weekdays:[1],weeklySchedules:[{weekday:1,period:'morning'}]}]);calendar()",context);
   const allDoctorDetails=node('#schedule-detail').innerHTML;
   click({scheduleDoctor:'1'});assert.match(node('#calendar').innerHTML,/dot-full/);assert.match(node('#calendar').innerHTML,/<span>~7시<\/span>/);assert.ok(!node('#calendar').innerHTML.includes('dot-am'));assert.equal(node('#doctor-timetables').hidden,false);assert.match(node('#doctor-timetables').innerHTML,/테스트 &lt;원장&gt;/);
   assert.equal(node('#schedule-detail').innerHTML,allDoctorDetails,'doctor filter must not change bottom-sheet contents');
+  assert.match(node('#doctor-timetables').innerHTML,/class="timetable-show-all" data-schedule-doctor="">전체보기/,'single doctor timetable offers all doctors');
   click({scheduleDoctor:'2'});assert.match(node('#calendar').innerHTML,/dot-am/);assert.match(node('#calendar').innerHTML,/<span>오전<\/span>/);assert.equal(node('#schedule-detail').innerHTML,allDoctorDetails);assert.match(node('#doctor-timetables').innerHTML,/다른/);assert.ok(!node('#doctor-timetables').innerHTML.includes('테스트'));
   click({day:'10'});assert.match(node('#schedule-detail').innerHTML,/다른/);assert.match(node('#schedule-detail').innerHTML,/테스트/,'selecting a date with an active doctor filter still shows every doctor');
   node('#schedule-sheet-body').scrollTop=120;
   click({scheduleDoctor:''});assert.equal((node('#calendar').innerHTML.match(/schedule-work-dot/g)||[]).length,8,'all shows each of two working doctors on the four Mondays');assert.ok(!node('#calendar').innerHTML.includes('<span>~7시</span>')&&!node('#calendar').innerHTML.includes('<span>오전</span>'),'all shows dots only');assert.match(node('#doctor-timetables').innerHTML,/테스트/);assert.match(node('#doctor-timetables').innerHTML,/다른/);
   assert.equal(node('.schedule-bottom-sheet').dataset.expanded,'false','doctor filter closes the sheet');
+  assert.ok(!node('#doctor-timetables').innerHTML.includes('timetable-show-all'),'all doctors view hides the show-all button');
   assert.equal(vm.runInContext('hasSelectedDay',context),false,'doctor filter resets sheet date selection');
   assert.equal(node('#sheet-prompt').hidden,false);assert.equal(node('#selected-label').hidden,true);
   assert.equal(node('[data-sheet-toggle]').disabled,true);assert.equal(node('#schedule-sheet-body').scrollTop,0);
@@ -90,7 +93,16 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   let blockedClick=false;handlers.click({preventDefault(){blockedClick=true;},target:{closest:()=>node('.schedule-bottom-sheet')}});assert.equal(blockedClick,true,'synthetic tap after swipe cannot reopen the sheet');
   vm.runInContext('ignoreSheetClickUntil=0',context);
   assert.equal(scrollCalls,0,'swipe does not scroll the calendar');
+  vm.runInContext("calendarMonth=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}));calendar()",context);
+  const initialMonth=vm.runInContext('calendarMonth.getFullYear()*12+calendarMonth.getMonth()',context);
   click({day:'10'});click({month:'1'});assert.equal(node('.schedule-bottom-sheet').dataset.expanded,'false','month navigation resets the detail bar');
+  assert.equal(node('[data-month="1"]').disabled,true,'cannot advance past next month');
+  click({month:'1'});assert.equal(vm.runInContext('calendarMonth.getFullYear()*12+calendarMonth.getMonth()',context),initialMonth+1);
+  click({month:'-1'});click({month:'-1'});assert.equal(node('[data-month="-1"]').disabled,true,'cannot go before previous month');
+  click({month:'-1'});assert.equal(vm.runInContext('calendarMonth.getFullYear()*12+calendarMonth.getMonth()',context),initialMonth-1);
+  assert.equal(vm.runInContext('scheduleMonthAllowed(new Date(2026,11,1),new Date(2027,0,1))',context),true,'previous December allowed from January');
+  assert.equal(vm.runInContext('scheduleMonthAllowed(new Date(2027,1,1),new Date(2027,0,1))',context),true);
+  assert.equal(vm.runInContext('scheduleMonthAllowed(new Date(2026,10,1),new Date(2027,0,1))',context),false);
   vm.runInContext('calendarMonth=new Date(2030,5,1);selectedDate=new Date(2030,5,10);calendar()',context);
   closures=[{id:1,doctor_id:1,start_date:'2030-06-10',end_date:'2030-06-10'}];
   await interval();await flush();assert.match(node('#schedule-detail').innerHTML,/휴진/);assert.ok(!node('#schedule-detail').innerHTML.includes('진료시간'));

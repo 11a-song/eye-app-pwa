@@ -1,7 +1,7 @@
 .schedule-work-dot{display:inline-block;flex:0 0 auto;width:9px;height:9px;border:1px solid var(--doctor-color);border-radius:50%;background:var(--doctor-color)}
 .schedule-work-dot.dot-am{background:linear-gradient(to bottom,var(--doctor-color) 50%,transparent 50%)}
 .schedule-work-dot.dot-pm{background:linear-gradient(to bottom,transparent 50%,var(--doctor-color) 50%)}
-.calendar-work-label{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:10px;white-space:nowrap;line-height:1.5;color:#404348}
+.calendar-work-label{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:10px;white-space:nowrap;line-height:1.5;color:var(--text)}
 .all-doctor-dots .schedule-work-dot{width:6px;height:6px}
 .schedule-calendar-card .calendar .calendar-day-caption.all-doctor-dots{flex-direction:row;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:3px;padding-inline:2px}
 .schedule-calendar-card .calendar .calendar-week>button[data-day]:not(.closure-band){min-height:54px;padding-bottom:10px}
@@ -10,18 +10,24 @@
 .schedule-calendar-card .calendar .closure-band{position:relative;z-index:3;margin-top:0}
 .schedule-calendar-card .calendar .calendar-holiday-name{font-size:8px;padding:1px 3px;line-height:1.1;max-width:100%;z-index:4}
 .doctor-timetables{margin-top:22px}
-.timetable-heading{margin:0 0 8px;text-align:left;font-size:20px;line-height:1.5;font-weight:700;color:#30343a}
-.doctor-timetable{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;align-items:center;margin-top:12px;padding:18px 12px;border:1px solid #eef0f5;border-radius:20px;background:#fff;box-shadow:0 4px 16px #152b4d12}
+.timetable-heading{margin:0 0 8px;text-align:left;font-size:20px;line-height:1.5;font-weight:700;color:var(--text)}
+.timetable-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.timetable-header .timetable-heading{margin-bottom:0}
+.timetable-show-all{flex:0 0 auto;border:1px solid #d8dce2;border-radius:999px;background:#fff;color:var(--text);padding:6px 12px;font-size:13px;line-height:1.5}
+.schedule-hours-section{margin-top:20px}
+.schedule-hours-section .schedule-hours-panel{margin-top:12px}
+.doctor-timetable{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;align-items:center;margin-top:12px;padding:18px 20px;border:1px solid #eef0f5;border-radius:20px;background:#fff;box-shadow:0 4px 16px #152b4d12}
 .timetable-doctor{display:grid;gap:8px;justify-items:center;text-align:center}
 .timetable-doctor img{width:56px;height:56px;object-fit:cover;border:1px solid var(--doctor-color);border-radius:50%;background:#f5f7fa}
-.timetable-doctor small{font-size:11px;color:#78818c}.timetable-doctor h3{margin:0;font-size:18px;line-height:1.4;color:#30343a}
+.timetable-doctor small{font-size:11px;color:#78818c}.timetable-doctor h3{margin:0;font-size:18px;line-height:1.4;color:var(--text)}
 .timetable-scroll{min-width:0}.doctor-timetable table{border-collapse:collapse;width:100%;min-width:0;text-align:center;table-layout:fixed;font-size:12px}
-.doctor-timetable th,.doctor-timetable td{height:38px;padding:4px 0;font-weight:500}.doctor-timetable thead th{color:#60666f}.doctor-timetable th:first-child{width:34px}
+.doctor-timetable th,.doctor-timetable td{height:38px;padding:4px 0;font-weight:500}.doctor-timetable thead th{color:var(--text)}.doctor-timetable th:first-child{width:34px}
 .doctor-timetable tbody th span{display:inline-block;border:1px solid #aaa;border-radius:7px;padding:1px 4px;white-space:nowrap}
-.doctor-timetable tbody tr:first-child>*{border-bottom:1px solid #d9dfea}.doctor-timetable tr>*:last-child{border-left:1px solid #d9dfea}
-.doctor-timetable .schedule-work-dot{width:12px;height:12px}.timetable-no-work{color:#d2d7df;font-size:11px}
+.doctor-timetable tbody tr:first-child>*{border-bottom:1px solid #d9dfea}
+.doctor-timetable .schedule-work-dot{width:8px;height:8px}.timetable-no-work{color:#d2d7df;font-size:11px}
 .timetable-end-time{font-size:12px;font-weight:600;color:var(--doctor-color);white-space:nowrap}
 .schedule-view .period-tag.afternoon-tag{border-color:#87ba9c;color:#258154}
 .timetable-weeks,.timetable-notice{font-size:12px;color:#7b808b;margin:8px 0 0;line-height:1.6}
 .timetable-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
-@media(max-width:390px){.doctor-timetable{grid-template-columns:60px minmax(0,1fr);gap:6px}.timetable-doctor img{width:46px;height:46px}.timetable-doctor h3{font-size:16px}.doctor-timetable th:first-child{width:32px}.doctor-timetable table{font-size:11px}.doctor-timetable .schedule-work-dot{width:10px;height:10px}.calendar-work-label{gap:2px;font-size:9px}.schedule-work-dot{width:8px;height:8px}}
+@media(max-width:360px){.doctor-timetable{padding-inline:16px}}
+@media(max-width:390px){.doctor-timetable{grid-template-columns:60px minmax(0,1fr);gap:6px}.timetable-doctor img{width:46px;height:46px}.timetable-doctor h3{font-size:16px}.doctor-timetable th:first-child{width:32px}.doctor-timetable table{font-size:11px}.calendar-work-label{gap:2px;font-size:9px}.schedule-work-dot{width:8px;height:8px}}

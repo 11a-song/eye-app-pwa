@@ -1,7 +1,7 @@
 function orderedScheduleDoctors(){
   const order=['정진호','이택관','심종우','최한솔','이정진'];
-  const rank=doctor=>{const index=order.indexOf(doctor.name.replace(/\s*원장\s*$/,'').trim());return index<0?order.length:index;};
-  return scheduleData.doctors.slice().sort((a,b)=>rank(a)-rank(b));
+  const rank=doctor=>{if(doctor.sortOrder!==null&&doctor.sortOrder!==undefined&&Number.isInteger(Number(doctor.sortOrder)))return Number(doctor.sortOrder);const index=order.indexOf(doctor.name.replace(/\s*원장\s*$/,'').trim());return 100000+(index<0?order.length:index);};
+  return scheduleData.doctors.slice().sort((a,b)=>rank(a)-rank(b)||Number(a.id)-Number(b.id));
 }
 function scheduleMarker(doctor,kind,label,description){
   return `<span class="calendar-work-label" style="--doctor-color:${doctorColor(doctor)}" role="img" aria-label="${escapeHtml(description)}" title="${escapeHtml(description)}"><i class="schedule-work-dot dot-${kind}" aria-hidden="true"></i>${label?`<span>${escapeHtml(label)}</span>`:''}</span>`;
@@ -18,7 +18,7 @@ function renderWeeklyTimetables(){
   if(scheduleDoctor===null||scheduleState!=='ready'){root.innerHTML='';root.hidden=true;return;}
   const doctors=orderedScheduleDoctors().filter(doctor=>scheduleDoctor===''||doctor.id===scheduleDoctor),days=[1,2,3,4,5,6],names=['월','화','수','목','금','토'];
   root.hidden=false;
-  root.innerHTML='<h2 class="timetable-heading">정기일정표</h2>'+doctors.map(doctor=>{
+  root.innerHTML=`<div class="timetable-header"><h2 class="timetable-heading">정기일정표</h2>${scheduleDoctor&&doctors.length===1?'<button type="button" class="timetable-show-all" data-schedule-doctor="">전체보기</button>':''}</div>`+doctors.map(doctor=>{
     const rules=doctor.weeklySchedules||[],name=doctor.name.replace(/\s*원장\s*$/,'').trim(),photo=safeContentUrl(doctor.photoUrl)||'assets/doctor-placeholder.svg';
     const row=period=>`<tr><th scope="row"><span>${period==='am'?'오전':'오후'}</span></th>${days.map((weekday,index)=>{
       const rule=rules.find(item=>Number(item.weekday)===weekday),works=rule&&(period==='am'?rule.period!=='afternoon':rule.period!=='morning');
