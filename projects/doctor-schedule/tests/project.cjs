@@ -3,19 +3,20 @@ const root=path.resolve(__dirname,'..'),read=file=>fs.readFileSync(path.join(roo
 for(const file of ['app.js','sw.js','config.js','scripts/schedule-view.js','scripts/timetable.js','scripts/schedule-model.js','scripts/schedule-source.js'])new vm.Script(read(file),{filename:file});
 for(const match of read('index.html').matchAll(/(?:src|href)="([^"#:]+)"/g)){if(/^(?:https?:|tel:)/.test(match[1]))continue;assert.ok(fs.existsSync(path.join(root,match[1])),'missing asset '+match[1]);}
 assert.ok(!read('index.html').includes('../'),'runtime has no parent dependency');
-const nodes=new Map(),handlers={},windowEvents={},queries=[];
+const nodes=new Map(),handlers={},windowEvents={},queries=[],themeStorage=new Map();
 let scrollCalls=0,lastScrollSelector=null;
 function node(selector){if(!nodes.has(selector))nodes.set(selector,{innerHTML:'',textContent:'',href:'',dataset:{},attrs:{},style:{setProperty(){},removeProperty(){}},setAttribute(key,value){this.attrs[key]=value;},querySelector:node,scrollIntoView(){scrollCalls++;lastScrollSelector=selector;},focus(){},showModal(){this.open=true;},close(){this.open=false;}});return nodes.get(selector);}
 let failed=false,interval,closures=[];
 const raw={doctors:[{id:1,name:'테스트 <원장>',color:'#2d83f5'}],doctor_weekly_schedules:[{id:1,doctor_id:1,weekday:1,period:'full',end_time:'19:00',saturday_weeks:'all'}],doctor_date_schedules:[],clinic_hours:[{id:'weekday',start_time:'08:30',end_time:'17:00'}]};
-raw.doctor_about_profiles=[{doctor_id:1,career:['전문의 약력','<script>unsafe</script>'],profile_photo_url:'javascript:alert(1)',is_visible:true}];
+raw.doctor_about_profiles=[{doctor_id:1,career:['전문의 약력','<script>unsafe</script>'],activities:['학회 정회원','<img src=x>'],profile_photo_url:'javascript:alert(1)',is_visible:true}];
 const context=vm.createContext({URL,URLSearchParams,AbortSignal,Date,Intl,console,
   document:{visibilityState:'visible',documentElement:{dataset:{}},querySelector:node,addEventListener:(name,fn)=>handlers[name]=fn},
-  window:{addEventListener:(name,fn)=>windowEvents[name]=fn,setInterval:fn=>interval=fn,matchMedia:()=>({matches:true})},
+  window:{localStorage:{getItem:key=>themeStorage.get(key)||null,setItem:(key,value)=>themeStorage.set(key,value)},addEventListener:(name,fn)=>windowEvents[name]=fn,setInterval:fn=>interval=fn,matchMedia:()=>({matches:true})},
   location:{protocol:'file:'},navigator:{},matchMedia:()=>({matches:true}),
   fetch:async(url,options)=>{queries.push({url,options});if(failed)throw Error('offline');const table=new URL(url).pathname.split('/').pop();return {ok:true,json:async()=>table==='doctor_closures'?closures:raw[table]};}
 });
-for(const file of ['config.js','scripts/supabase-config.js','scripts/holidays.js','scripts/schedule-model.js','scripts/schedule-source.js','scripts/timetable.js','scripts/schedule-view.js','scripts/eye-tips.js','app.js'])vm.runInContext(read(file),context,{filename:file});
+for(const file of ['scripts/theme.js','config.js','scripts/supabase-config.js','scripts/holidays.js','scripts/schedule-model.js','scripts/schedule-source.js','scripts/timetable.js','scripts/schedule-view.js','scripts/eye-tips.js','app.js'])vm.runInContext(read(file),context,{filename:file});
+function reloadTheme(){const page={dataset:{}};const next=vm.createContext({window:{localStorage:context.window.localStorage},document:{documentElement:page,querySelector:()=>null}});vm.runInContext(read('scripts/theme.js'),next);return page.dataset.theme;}
 const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediate(resolve));};
 (async()=>{
   await flush();assert.equal(vm.runInContext('scheduleState',context),'ready');
@@ -32,13 +33,16 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   assert.ok(!node('#calendar').innerHTML.includes('day-dots'),'calendar omits repeated work markers');
   const click=attributes=>handlers.click({target:{closest:()=>({dataset:attributes,hasAttribute:name=>name==='data-sheet-close'&&attributes.close||name==='data-sheet-toggle'&&attributes.toggle||name==='data-bio-close'&&attributes.bioClose||name==='data-toggle-theme'&&attributes.theme||name==='data-timetable-show-all'&&attributes.timetableAll})}});
   click({theme:true});assert.equal(context.document.documentElement.dataset.theme,'dark');assert.equal(node('meta[name="theme-color"]').attrs.content,'#151e2c');assert.equal(node('[data-theme-label]').textContent,'라이트모드');
-  click({theme:true});assert.equal(context.document.documentElement.dataset.theme,'light');
+  assert.equal(reloadTheme(),'dark','new page restores saved dark mode before rendering');
+  click({theme:true});assert.equal(context.document.documentElement.dataset.theme,'light');assert.equal(reloadTheme(),'light','explicit light selection replaces saved dark preference');
   const regionTarget=day=>({closest:selector=>selector==='[data-calendar-day]'?{dataset:{calendarDay:String(day)}}:null});
   handlers.click({target:regionTarget(15)});assert.equal(vm.runInContext('selectedDate.getDate()',context),15,'tapping the caption selects its date');assert.equal(node('.schedule-bottom-sheet').dataset.expanded,'true');
   click({close:true});let keyPrevented=false;handlers.keydown({key:'Enter',target:regionTarget(16),preventDefault(){keyPrevented=true;}});assert.equal(keyPrevented,true);assert.equal(vm.runInContext('selectedDate.getDate()',context),16,'caption is keyboard accessible');click({close:true});
   click({doctorBio:'1'});assert.equal(node('#doctor-bio').open,true);assert.match(node('#doctor-bio-content').innerHTML,/전문의 약력/);assert.match(node('#doctor-bio-content').innerHTML,/&lt;script&gt;/);assert.ok(!node('#doctor-bio-content').innerHTML.includes('<script>'));assert.equal(node('#doctor-bio-photo').src,'assets/doctor-placeholder.svg','unsafe profile photo falls back');
+  assert.match(node('#doctor-bio-activities').innerHTML,/학회 정회원/);assert.match(node('#doctor-bio-activities').innerHTML,/&lt;img src=x&gt;/);assert.ok(!node('#doctor-bio-activities').innerHTML.includes('<img'),'activities are escaped text');
   click({bioClose:true});assert.equal(node('#doctor-bio').open,false);
   vm.runInContext('scheduleData.aboutProfiles[0].is_visible=false',context);click({doctorBio:'1'});assert.ok(!node('#doctor-bio-content').innerHTML.includes('전문의 약력'),'hidden career is not shown');click({bioClose:true});vm.runInContext('scheduleData.aboutProfiles[0].is_visible=true',context);
+  assert.ok(!node('#doctor-bio-activities').innerHTML.includes('학회 정회원'),'hidden activities are not shown');
   assert.equal(vm.runInContext('scheduleDoctor',context),'','initial view selects all doctors');assert.ok(node('#calendar').innerHTML.includes('calendar-work-label'));assert.equal(node('#doctor-timetables').hidden,false);
   const originalDoctors=vm.runInContext('scheduleData.doctors',context);
   context.orderedDoctors=['이정진','최한솔','심종우','이택관','정진호'].map((name,index)=>({id:String(index+10),name,color:'#2d83f5',weekdays:[],weeklySchedules:[]}));
@@ -108,7 +112,10 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   vm.runInContext('selectedDate=new Date(2030,5,12);renderScheduleDetail()',context);assert.match(node('#schedule-detail').innerHTML,/정상진료 오전 8:30 ~ 오후 7:00/);vm.runInContext('selectedDate=new Date(2030,5,10)',context);
   delete context.window.holidayData.dates['2030-06-11'];delete context.window.holidayData.dates['2030-06-12'];vm.runInContext('scheduleData.doctors=originalDoctors;calendar()',context);
   click({day:'10'});assert.equal(node('.schedule-bottom-sheet').dataset.expanded,'true');assert.equal(node('#schedule-sheet-body').inert,false);assert.equal(scrollCalls,0,'opening details must not scroll the calendar');
+  vm.runInContext("scheduleDoctor='1';calendar()",context);
   context.window.scrollY=200;windowEvents.scroll();assert.equal(context.document.documentElement.dataset.compactHeader,'true','scrolled open sheet compacts sticky header');assert.equal(node('.schedule-brand-header').inert,true);
+  node('#doctor-timetables').getBoundingClientRect=()=>({top:50});windowEvents.scroll();assert.equal(context.document.documentElement.dataset.logoOnlyHeader,'true','timetable region keeps only the brand topbar');assert.equal(context.document.documentElement.dataset.compactHeader,'false','timetable priority restores the logo even with the sheet open');assert.equal(node('.schedule-calendar-top').inert,true);assert.equal(node('.schedule-brand-header').inert,false);
+  node('#doctor-timetables').getBoundingClientRect=()=>({top:400});windowEvents.scroll();assert.equal(context.document.documentElement.dataset.logoOnlyHeader,'false','returning to calendar restores doctor controls');assert.equal(context.document.documentElement.dataset.compactHeader,'true');delete node('#doctor-timetables').getBoundingClientRect;
   context.window.scrollY=0;windowEvents.scroll();assert.equal(context.document.documentElement.dataset.compactHeader,'false','top restores logo and month');
   context.window.scrollY=200;windowEvents.scroll();
   click({close:true});assert.equal(node('.schedule-bottom-sheet').dataset.expanded,'false');assert.equal(node('#schedule-sheet-body').inert,true);
@@ -137,7 +144,7 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   vm.runInContext('setScheduleTheme(true)',context);
   await vm.runInContext('refreshSchedules({rotateTip:true})',context);await flush();assert.equal(node('.schedule-bottom-sheet').dataset.expanded,'false');assert.equal(vm.runInContext('hasSelectedDay',context),false,'manual refresh resets sheet selection');assert.equal(node('#sheet-prompt').hidden,false);
   assert.equal(vm.runInContext('scheduleDoctor',context),'','manual refresh restores default all-doctors filter');assert.equal(node('#doctor-timetables').hidden,false);assert.equal(node('#doctor-bio').open,false,'manual refresh closes biography dialog');
-  assert.equal(context.document.documentElement.dataset.theme,'light','manual refresh also restores initial light theme');
+  assert.equal(context.document.documentElement.dataset.theme,'dark','manual refresh preserves selected dark mode');assert.equal(reloadTheme(),'dark');
   assert.equal(vm.runInContext("calendarMonth.getFullYear()*12+calendarMonth.getMonth()",context),vm.runInContext("(()=>{const today=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}));return today.getFullYear()*12+today.getMonth();})()",context),'manual refresh returns to current Korea month');
   assert.ok(node('#calendar').innerHTML.includes('calendar-work-label'));assert.ok(!node('#doctor-filters').innerHTML.includes('doctor-schedule-heading'));
   swipe({dy:-90});assert.equal(node('.schedule-bottom-sheet').dataset.expanded,'false','no selected date after refresh cannot reopen old details');

@@ -52,7 +52,7 @@
       readRows('doctor_closures', 'id,doctor_id,start_date,end_date'),
       // 진료시간 테이블이 아직 없는 환경에서도 원장별 일정 조회는 유지합니다.
       readRows('clinic_hours', 'id,start_time,end_time').catch(function () { return []; }),
-      readRows('doctor_about_profiles','doctor_id,career,profile_photo_url,is_visible','doctor_id').catch(function () { return null; })
+      readRows('doctor_about_profiles','doctor_id,career,activities,profile_photo_url,is_visible','doctor_id').catch(function () { return null; })
     ]);
     // 기존 달력의 표시 형태로 변환하여 디자인과 근무 구분을 유지합니다.
     var doctors = result[0].map(function (doctor) {

@@ -16,6 +16,7 @@
 .schedule-calendar-card .calendar .closure-band{position:relative;z-index:3;margin-top:0}
 .schedule-calendar-card .calendar .closure-band[class]{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:3px;width:calc(100% + 12px);max-width:none;margin-inline:-6px;padding:2px 0;height:25px;min-height:25px;border:0;border-radius:0;background:transparent;overflow:visible;font-size:10px;line-height:1.4}
 .closure-badge{display:grid;place-items:center;flex:0 0 16px;width:16px;height:16px;border-radius:50%;background:#e84e63;color:#fff;font-size:9px;font-weight:700;line-height:1}
+.schedule-calendar-notice .notice-closure-badge{display:inline-grid;margin-right:3px;vertical-align:middle}
 .closure-pill{display:flex;align-items:center;justify-content:center;gap:2px;flex:1;min-width:0;padding:2px 4px;border:1px solid #f8dce1;border-radius:999px;background:#fff0f3;color:var(--text);font-size:10px;font-weight:500;line-height:1.4;text-align:center;white-space:nowrap;overflow:hidden}
 .closure-pill-text{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left;color:var(--text)}
 @media(max-width:360px){.closure-pill{font-size:9px;padding-inline:4px}}

@@ -50,3 +50,4 @@
 html[data-compact-header=true] .schedule-brand-header{visibility:hidden;pointer-events:none}
 html[data-compact-header=true] .schedule-calendar-top{top:0;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:8px;margin-bottom:var(--compact-reserve,0px)}
 html[data-compact-header=true] .schedule-calendar-top .calendar-head,html[data-compact-header=true] .doctor-schedule-heading{display:none}
+html[data-logo-only-header=true] .schedule-calendar-top{visibility:hidden;pointer-events:none}
