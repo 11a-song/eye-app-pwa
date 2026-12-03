@@ -6,7 +6,7 @@
     "dev": "node projects/doctor-schedule/scripts/serve.cjs",
     "start": "node projects/doctor-schedule/scripts/serve.cjs",
     "check": "node scripts/prepare-deploy.cjs --check && node --check projects/doctor-schedule/app.js && node --check public/sw.js && node --check scripts/admin.js",
-    "test": "node projects/doctor-schedule/tests/project.cjs && node projects/doctor-schedule/tests/refresh-banner.cjs && node tests/admin-schedule.cjs && node tests/schedule-deployment.cjs",
+    "test": "node projects/doctor-schedule/tests/project.cjs && node projects/doctor-schedule/tests/refresh-banner.cjs && node projects/doctor-schedule/tests/app-install.cjs && node tests/admin-schedule.cjs && node tests/schedule-deployment.cjs",
     "build": "node scripts/prepare-deploy.cjs"
   }
 }

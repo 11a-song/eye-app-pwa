@@ -15,26 +15,41 @@ function scheduleMonthAllowed(date,reference=new Date(new Date().toLocaleString(
   return Math.abs(date.getFullYear()*12+date.getMonth()-reference.getFullYear()*12-reference.getMonth())<=1;
 }
 let selectedDate=new Date(calendarMonth),scheduleData={doctors:[],schedules:[],closures:[]};
-let scheduleState='idle',scheduleDoctor=null,scheduleLoadedAt=0,scheduleRequest,scheduleGeneration=0,hasSelectedDay=false;
+let scheduleState='idle',scheduleDoctor='',scheduleLoadedAt=0,scheduleRequest,scheduleGeneration=0,hasSelectedDay=false;
 $('#main').innerHTML=(window.ClinicEyeTips?.render()||'')+schedule();
 window.ClinicEyeTips?.show();
-let sheetGesture=null,ignoreSheetClickUntil=0;
+let sheetGesture=null,calendarGesture=null,ignoreSheetClickUntil=0,ignoreCalendarClickUntil=0;
 function resetSheetDrag(){const sheet=$('.schedule-bottom-sheet');sheet.dataset.dragging='false';sheet.style.removeProperty('--sheet-drag');}
 function setScheduleSheet(open){
   open=Boolean(open&&hasSelectedDay);
   $('.schedule-bottom-sheet').dataset.expanded=String(open);
   $('[data-sheet-toggle]').setAttribute('aria-expanded',String(open));
   $('[data-sheet-toggle]').disabled=!hasSelectedDay;
-  $('#sheet-prompt').hidden=hasSelectedDay;
-  $('#selected-label').hidden=!hasSelectedDay;
+  $('#sheet-prompt').hidden=open;
+  $('#selected-label').hidden=!open;
   $('[data-sheet-close]').hidden=!open;
   $('#schedule-sheet-body').inert=!open;
   resetSheetDrag();
 }
 async function refreshSchedules({rotateTip=false}={}){
-  if(rotateTip)window.ClinicEyeTips?.show();
+  if(rotateTip){
+    window.ClinicEyeTips?.show();
+    calendarMonth=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}));selectedDate=new Date(calendarMonth);
+    scheduleDoctor='';hasSelectedDay=false;sheetGesture=null;calendarGesture=null;ignoreSheetClickUntil=0;ignoreCalendarClickUntil=0;
+    setScheduleSheet(false);$('#schedule-sheet-body').scrollTop=0;
+    if($('#doctor-bio').open)$('#doctor-bio').close();
+    if($('#app-install-help')?.open)$('#app-install-help').close();
+    $('#doctor-bio-name').textContent='';$('#doctor-bio-content').innerHTML='';$('#doctor-bio-photo').src='assets/doctor-placeholder.svg';
+    for(const selector of ['#clinic-contact','#clinic-booking']){const popover=$(selector);if(popover?.matches?.(':popover-open'))popover.hidePopover();}
+    calendar();window.scrollTo?.({top:0,behavior:'instant'});
+  }
   await loadSchedules(true);
   return scheduleState==='ready';
+}
+function moveScheduleMonth(step){
+  const nextMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+step,1);
+  if(!scheduleMonthAllowed(nextMonth))return;
+  calendarMonth=nextMonth;selectedDate=new Date(calendarMonth);hasSelectedDay=false;setScheduleSheet(false);$('#schedule-sheet-body').scrollTop=0;calendar();
 }
 function openDoctorBio(id){
   const doctor=scheduleData.doctors.find(row=>String(row.id)===String(id));if(!doctor)return;
@@ -48,6 +63,7 @@ function openDoctorBio(id){
 }
 document.addEventListener('click',event=>{
   if(Date.now()<ignoreSheetClickUntil&&event.target.closest('.schedule-bottom-sheet')){event.preventDefault();return;}
+  if(Date.now()<ignoreCalendarClickUntil&&event.target.closest('#calendar')){event.preventDefault();return;}
   const button=event.target.closest('button');if(!button)return;
   if(button.dataset.doctorBio!==undefined){openDoctorBio(button.dataset.doctorBio);return;}
   if(button.hasAttribute('data-bio-close')){$('#doctor-bio').close();return;}
@@ -64,35 +80,54 @@ document.addEventListener('click',event=>{
     return;
   }
   if(button.dataset.month){
-    const nextMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+Number(button.dataset.month),1);
-    if(!scheduleMonthAllowed(nextMonth))return;
-    calendarMonth=nextMonth;selectedDate=new Date(calendarMonth);hasSelectedDay=false;setScheduleSheet(false);calendar();
+    moveScheduleMonth(Number(button.dataset.month));
   }
   if(button.dataset.day){selectedDate=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),Number(button.dataset.day));hasSelectedDay=true;calendar();$('#schedule-sheet-body').scrollTop=0;setScheduleSheet(true);}
 });
 document.addEventListener('keydown',event=>{if($('#doctor-bio').open)return;if(event.key==='Escape'&&$('.schedule-bottom-sheet').dataset.expanded==='true'){setScheduleSheet(false);$('[data-sheet-toggle]').focus({preventScroll:true});}});
 document.addEventListener('touchstart',event=>{
-  if(event.touches.length!==1||!event.target.closest('.schedule-bottom-sheet')||$('.schedule-bottom-sheet').dataset.expanded!=='true')return;
+  sheetGesture=null;calendarGesture=null;
+  if(event.touches.length!==1||$('#doctor-bio').open)return;
+  if(!event.target.closest('.schedule-bottom-sheet')){
+    if(event.target.closest('#calendar')){const point=event.touches[0];calendarGesture={x:point.clientX,y:point.clientY,dx:0,dy:0,dragging:false};}
+    return;
+  }
+  const expanded=$('.schedule-bottom-sheet').dataset.expanded==='true';
+  if(!expanded&&!hasSelectedDay)return;
   const body=event.target.closest('.schedule-sheet-body'),point=event.touches[0];
-  sheetGesture={x:point.clientX,y:point.clientY,eligible:!body||body.scrollTop<=0,dx:0,dy:0,dragging:false};
+  sheetGesture={x:point.clientX,y:point.clientY,expanded,eligible:!body||body.scrollTop<=0,dx:0,dy:0,dragging:false};
 },{passive:true});
 document.addEventListener('touchmove',event=>{
+  if(calendarGesture){
+    if(event.touches.length!==1){calendarGesture=null;return;}
+    const point=event.touches[0],g=calendarGesture;g.dx=point.clientX-g.x;g.dy=point.clientY-g.y;
+    if(Math.abs(g.dy)>10&&Math.abs(g.dy)>=Math.abs(g.dx)){calendarGesture=null;return;}
+    if(Math.abs(g.dx)>10&&Math.abs(g.dx)>Math.abs(g.dy)*1.4){g.dragging=true;if(event.cancelable)event.preventDefault();}
+    return;
+  }
   if(!sheetGesture)return;
   if(event.touches.length!==1){sheetGesture=null;resetSheetDrag();return;}
   const point=event.touches[0],gesture=sheetGesture;
   gesture.dx=point.clientX-gesture.x;gesture.dy=point.clientY-gesture.y;
-  if(!gesture.eligible||gesture.dy<=8||gesture.dy<=Math.abs(gesture.dx)*1.2)return;
+  const distance=gesture.expanded?gesture.dy:-gesture.dy;
+  if(!gesture.eligible||distance<=8||distance<=Math.abs(gesture.dx)*1.2)return;
   gesture.dragging=true;if(event.cancelable)event.preventDefault();
-  const sheet=$('.schedule-bottom-sheet');sheet.dataset.dragging='true';sheet.style.setProperty('--sheet-drag',Math.min(gesture.dy,280)+'px');
+  const sheet=$('.schedule-bottom-sheet');sheet.dataset.dragging='true';sheet.style.setProperty('--sheet-drag',(gesture.expanded?Math.min(gesture.dy,280):-Math.min(distance,36))+'px');
 },{passive:false});
 function finishSheetGesture(cancel=false){
   const gesture=sheetGesture;sheetGesture=null;resetSheetDrag();
   if(!gesture?.dragging)return;
   ignoreSheetClickUntil=Date.now()+400;
-  if(!cancel&&gesture.dy>=60&&gesture.dy>Math.abs(gesture.dx)*1.2)setScheduleSheet(false);
+  const distance=gesture.expanded?gesture.dy:-gesture.dy;
+  if(!cancel&&distance>=60&&distance>Math.abs(gesture.dx)*1.2)setScheduleSheet(!gesture.expanded);
 }
-document.addEventListener('touchend',()=>finishSheetGesture());
-document.addEventListener('touchcancel',()=>finishSheetGesture(true));
+function finishCalendarGesture(cancel=false){
+  const g=calendarGesture;calendarGesture=null;if(!g?.dragging)return;
+  ignoreCalendarClickUntil=Date.now()+400;
+  if(!cancel&&Math.abs(g.dx)>=50&&Math.abs(g.dx)>Math.abs(g.dy)*1.4)moveScheduleMonth(g.dx<0?1:-1);
+}
+document.addEventListener('touchend',()=>{finishCalendarGesture();finishSheetGesture();});
+document.addEventListener('touchcancel',()=>{finishCalendarGesture(true);finishSheetGesture(true);});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshSchedules();});
 window.addEventListener('focus',refreshSchedules);
 window.addEventListener('online',refreshSchedules);

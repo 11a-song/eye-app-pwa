@@ -7,7 +7,7 @@
 .schedule-sheet-toggle:disabled{opacity:1;cursor:default}
 .schedule-sheet-handle{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:38px;height:4px;border-radius:4px;background:#aeb6c2}
 #sheet-prompt{font-size:15px;color:#fff;max-width:100%;padding:10px 18px;border-radius:999px;background:#2b55ed;text-align:center;line-height:1.5}
-.schedule-bottom-sheet[data-expanded=false] .schedule-sheet-toggle:disabled{padding-inline:0;align-items:center}
+.schedule-bottom-sheet[data-expanded=false] .schedule-sheet-toggle{padding-inline:0;align-items:center}
 .schedule-sheet-toggle strong{font-size:22px;line-height:1.4;font-weight:700;letter-spacing:-.5px}
 .schedule-sheet-close{position:absolute;right:18px;top:50%;transform:translateY(-50%);z-index:1;display:grid;place-items:center;border:1px solid #a4adba;border-radius:50%;background:transparent;color:var(--text);width:36px;height:36px;padding:7px}
 .schedule-sheet-close svg{width:20px;height:20px;stroke-width:2}
@@ -18,7 +18,7 @@
 .schedule-sheet-body .schedule-entry:last-child{margin-bottom:0}
 .schedule-view .schedule-bottom-sheet .schedule-entry{position:relative;background:transparent;color:var(--text);border:0;border-radius:0;padding:14px 0 14px 72px;margin:0;min-height:88px}
 .schedule-view .schedule-bottom-sheet .schedule-entry+.schedule-entry{border-top:1px solid #dde4ed;margin-top:0}
-.schedule-bottom-sheet .schedule-portrait{position:absolute;left:0;top:50%;transform:translateY(-50%);width:56px;height:56px;margin:0;border:2px solid #dde4ed;background:#fff}
+.schedule-bottom-sheet .schedule-portrait{position:absolute;left:0;top:50%;transform:translateY(-50%);width:56px;height:56px;margin:0;border:1px solid var(--doctor-color);background:#fff}
 .schedule-view .schedule-bottom-sheet .schedule-doctor{gap:6px;color:var(--text)}
 .schedule-bottom-sheet .schedule-doctor>strong{font-size:18px;font-weight:700;line-height:1.5}
 .schedule-bottom-sheet .schedule-doctor .doctor-title{font-size:12px;font-weight:400}
@@ -28,25 +28,30 @@
 .schedule-view .schedule-bottom-sheet .period-tag{font-size:11px}
 .schedule-view .schedule-bottom-sheet .schedule-time,.schedule-view .schedule-bottom-sheet .schedule-time strong,.schedule-view .schedule-bottom-sheet .schedule-entry .schedule-time>span,.schedule-view .schedule-bottom-sheet .schedule-entry .doctor-title{color:var(--text)}
 .schedule-view .schedule-bottom-sheet .period-tag{background:transparent;border-color:#aab7ca;color:var(--text)}
+.schedule-view .schedule-bottom-sheet .period-tag.morning-tag{background:#d4912a;border-color:#d4912a;color:#fff}
+.schedule-view .schedule-bottom-sheet .period-tag.afternoon-tag{background:#29926a;border-color:#29926a;color:#fff}
+.schedule-view .schedule-bottom-sheet .period-tag.closed-tag{background:#e65067;border-color:#e65067;color:#fff}
 .schedule-view .schedule-bottom-sheet .schedule-time{margin-top:4px;line-height:1.5}
 .schedule-bottom-sheet .empty,.schedule-bottom-sheet .empty p,.schedule-bottom-sheet .empty svg{color:var(--text)}
 .schedule-bottom-sheet .empty h2{color:var(--text)}
+.schedule-bottom-sheet .holiday-notice{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px;padding:10px 12px;border-radius:12px;background:#e85a6d;color:#fff;font-size:14px;line-height:1.6}
+.schedule-bottom-sheet .holiday-notice strong{font-weight:700}
 @media(prefers-reduced-motion:reduce){.schedule-sheet-body,.schedule-view .schedule-bottom-sheet{transition:none}}
 @media(max-width:360px){.schedule-sheet-body{padding-inline:16px}.schedule-sheet-toggle strong{font-size:22px}#sheet-prompt{font-size:13px}}
 .schedule-sheet-backdrop{position:fixed;inset:0;z-index:30;background:rgba(10,18,32,.44);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility .25s ease}
 .schedule-view:has(.schedule-bottom-sheet[data-expanded=true]) .schedule-sheet-backdrop{opacity:1;visibility:visible}
 @media(prefers-reduced-motion:reduce){.schedule-sheet-backdrop{transition:none}}
 
-/* The white content sheet scrolls over the stationary blue brand header. */
+/* Fixed brand header; sticky month and doctor controls stay above the scrolling calendar. */
 .app-shell:has(.schedule-view){background:#fff;isolation:isolate;padding-top:calc(60px + env(safe-area-inset-top))}
-.schedule-brand-header{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:0;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;width:min(100%,480px);height:calc(92px + env(safe-area-inset-top));padding:calc(12px + env(safe-area-inset-top)) 24px 36px;background:#fff;color:var(--text)}
+.schedule-brand-header{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;width:min(100%,480px);height:calc(60px + env(safe-area-inset-top));padding:calc(12px + env(safe-area-inset-top)) 24px 12px;background:#fff;color:var(--text)}
 .schedule-brand-header img{display:block;width:160px;height:36px;object-fit:contain;object-position:left center;filter:none}
 .schedule-brand-header h1{margin:0;white-space:nowrap;font-size:16px;font-weight:400;line-height:36px}
-.schedule-view{position:relative;z-index:1;margin-top:0;border-radius:28px 28px 0 0;background:#fff;min-height:calc(100dvh - 60px - env(safe-area-inset-top))}
+.schedule-view{position:relative;z-index:auto;margin-top:0;border-radius:0;background:#fff;min-height:calc(100dvh - 60px - env(safe-area-inset-top))}
 .schedule-footer{position:relative;z-index:1;background:#fff}
 @media(max-width:360px){.schedule-brand-header{padding-inline:18px}.schedule-brand-header img{width:145px}.schedule-brand-header h1{font-size:16px}}
 .schedule-header-actions{display:flex;align-items:center;gap:8px}
-.schedule-header-actions>a,.schedule-header-actions>button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:5px 12px;border:1px solid #d8deea;border-radius:999px;background:#fff;color:#2b55ed;font-size:14px;line-height:1.4}
+.schedule-header-actions>a,.schedule-header-actions>button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:5px 12px;border:1px solid #d8deea;border-radius:999px;background:#fff;color:var(--text);font-size:14px;line-height:1.4}
 .clinic-contact-popover{position:fixed;inset:76px 16px auto;width:min(320px,calc(100% - 32px));margin-inline:auto;padding:20px;border:1px solid #e2e7ef;border-radius:20px;background:#fff;color:var(--text);box-shadow:0 12px 40px #0b173830}
 .clinic-contact-popover::backdrop{background:#0b173830}
 .clinic-contact-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -79,3 +84,10 @@
 .doctor-bio-career li+li{margin-top:7px}
 .doctor-bio-empty{font-size:15px;color:#78818c}
 @media(max-width:360px){.doctor-bio-dialog{padding:24px 18px}.doctor-bio-heading{gap:12px}.doctor-bio-heading img{width:68px;height:68px;flex-basis:68px}.doctor-bio-heading h2{font-size:21px}}
+.schedule-install-footer{margin-top:28px;padding-top:20px;border-top:1px solid #e4e8ef;text-align:center}
+.schedule-install-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:12px 18px;border:1px solid #2b55ed;border-radius:999px;background:#fff;color:#2b55ed;font-size:16px;font-weight:600}
+.schedule-install-button svg{width:21px;height:21px}
+.schedule-install-button:disabled{opacity:.6}
+.app-install-dialog{padding-top:26px;padding-right:58px}
+.app-install-dialog h2{margin:0 0 16px;font-size:22px}
+.app-install-dialog p{margin:0;font-size:16px;line-height:1.8}

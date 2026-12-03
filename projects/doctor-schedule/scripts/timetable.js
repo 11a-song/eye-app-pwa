@@ -10,7 +10,7 @@ function calendarWorkMarker(entry,date,showTime){
   const doctor=scheduleData.doctors.find(row=>row.id===entry.doctorId),hours=window.ClinicSchedule.workHours(entry,date,scheduleData.clinicHours);
   const five=hours.hours.endsWith('17:00');
   const kind=hours.label==='오전'?'am':hours.label==='오후'?'pm':'full';
-  const label=hours.label==='수술'?'수술':hours.label==='오후'?'오후':hours.label==='오전'?'오전':five?'~5시':'~7시';
+  const label=hours.label==='수술'?'수술':hours.label==='오후'?'오후진료':hours.label==='오전'?'오전진료':five?'~5시':'종일';
   const name=(doctor?.name||'원장').replace(/\s*원장\s*$/,'').trim();
   return scheduleMarker(doctor,kind,showTime?label:name,`${doctor?.name||'원장'} · ${label}`);
 }
