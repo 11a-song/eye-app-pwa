@@ -7,10 +7,15 @@ function scheduleMarker(doctor,kind,label,description){
   return `<span class="calendar-work-label" style="--doctor-color:${doctorColor(doctor)}" role="img" aria-label="${escapeHtml(description)}" title="${escapeHtml(description)}"><i class="schedule-work-dot dot-${kind}" aria-hidden="true"></i>${label?`<span>${escapeHtml(label)}</span>`:''}</span>`;
 }
 function calendarWorkMarker(entry,date,showTime){
+  if(window.ClinicSchedule.bothSurgery(entry)){
+    const doctor=scheduleData.doctors.find(row=>row.id===entry.doctorId),name=(doctor?.name||'원장').replace(/\s*원장\s*$/,'').trim();
+    return `<span class="calendar-surgery-label" style="--doctor-color:${doctorColor(doctor)}" aria-label="${escapeHtml(name+' 오전·오후 수술')}">${showTime?'':`<span>${escapeHtml(name)}</span>`}<span class="calendar-surgery-chip">수술</span></span>`;
+  }
+  if(!window.ClinicSchedule.hasClinic(entry))return '';
   const doctor=scheduleData.doctors.find(row=>row.id===entry.doctorId),hours=window.ClinicSchedule.workHours(entry,date,scheduleData.clinicHours);
   const five=hours.hours.endsWith('17:00');
   const kind=hours.label==='오전'?'am':hours.label==='오후'?'pm':'full';
-  const label=hours.label==='수술'?'수술':hours.label==='오후'?'오후진료':hours.label==='오전'?'오전진료':five?'~5시':'종일';
+  const label=hours.label==='오후'?'오후진료':hours.label==='오전'?'오전진료':five?'~5시':'종일';
   const name=(doctor?.name||'원장').replace(/\s*원장\s*$/,'').trim();
   return scheduleMarker(doctor,kind,showTime?label:name,`${doctor?.name||'원장'} · ${label}`);
 }
@@ -19,7 +24,7 @@ function renderWeeklyTimetables(){
   if(scheduleDoctor===null||scheduleState!=='ready'){root.innerHTML='';root.hidden=true;return;}
   const doctors=orderedScheduleDoctors().filter(doctor=>scheduleDoctor===''||doctor.id===scheduleDoctor),days=[1,2,3,4,5,6],names=['월','화','수','목','금','토'];
   root.hidden=false;
-  root.innerHTML=`<div class="timetable-header"><h2 class="timetable-heading">정기일정표</h2>${scheduleDoctor&&doctors.length===1?'<button type="button" class="timetable-show-all" data-schedule-doctor="">전체보기</button>':''}</div>`+doctors.map(doctor=>{
+  root.innerHTML=`<div class="timetable-header"><h2 class="timetable-heading">정기일정표</h2>${scheduleDoctor&&doctors.length===1?'<button type="button" class="timetable-show-all" data-timetable-show-all>전체보기</button>':''}</div>`+doctors.map(doctor=>{
     const rules=doctor.weeklySchedules||[],name=doctor.name.replace(/\s*원장\s*$/,'').trim(),photo=safeContentUrl(doctor.photoUrl)||'assets/doctor-placeholder.svg';
     const row=period=>`<tr><th scope="row"><span>${period==='am'?'오전':'오후'}</span></th>${days.map((weekday,index)=>{
       const rule=rules.find(item=>Number(item.weekday)===weekday),slot=rule?window.ClinicSchedule.slots(rule)[period]:null,works=rule&&slot!=='none';

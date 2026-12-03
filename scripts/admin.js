@@ -171,6 +171,7 @@
       else if(field.type==='lines')input.value=Array.isArray(value)?value.join('\n'):value;
       else{if(field.type==='time')value=String(value).slice(0,5);input.value=value;}
       label.hidden=field.type==='hidden';label.append(input);fields.append(label);
+      if(field.key==='pm_period')label.append(el('small','오전·오후 모두 수술이면 달력에 수술로 표시됩니다. 진료가 함께 있으면 달력과 날짜별 일정에는 진료 시간대만 표시됩니다.'));
       if(field.type==='image'){
         input.placeholder='https://… 또는 업로드한 이미지 주소';const uploader=el('input');uploader.type='file';uploader.accept='image/jpeg,image/png,image/webp,image/gif';uploader.setAttribute('aria-label',field.label+' 업로드');
         uploader.onchange=async()=>{if(!uploader.files[0])return;setBusy(true);try{const url=await uploadImage(uploader.files[0]);input.value=url;dirty=true;$('#editor-error').textContent='이미지를 업로드했습니다. 저장을 눌러 항목에 연결해 주세요.';}catch(error){$('#editor-error').textContent=errorText(error);}finally{setBusy(false);}};label.append(uploader);

@@ -46,7 +46,7 @@
           rows=rows.slice(pages.closures*10,pages.closures*10+10);
         }
         if(key==='weekly'){
-          contents.append(make('p','진료 구분과 격주 여부를 변경하면 바로 저장됩니다. 삭제 등 상세 수정은 편집을 눌러 주세요.','schedule-inline-hint'));
+          contents.append(make('p','오전·오후와 격주 여부를 변경하면 바로 저장됩니다. 오전·오후 모두 수술이면 달력에 수술로 표시됩니다. 진료가 함께 있으면 달력과 날짜별 일정에는 진료 시간대가 표시됩니다. 삭제 등 상세 수정은 편집을 눌러 주세요.','schedule-inline-hint'));
           const groups=new Map();
           for(const row of rows){const id=String(row.doctor_id);if(!groups.has(id))groups.set(id,[]);groups.get(id).push(row);}
           for(const [id,items] of Array.from(groups).sort((a,b)=>doctors.findIndex(d=>String(d.id)===a[0])-doctors.findIndex(d=>String(d.id)===b[0]))){

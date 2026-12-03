@@ -20,6 +20,14 @@ $('#main').innerHTML=(window.ClinicEyeTips?.render()||'')+schedule();
 window.ClinicEyeTips?.show();
 let sheetGesture=null,calendarGesture=null,ignoreSheetClickUntil=0,ignoreCalendarClickUntil=0;
 function resetSheetDrag(){const sheet=$('.schedule-bottom-sheet');sheet.dataset.dragging='false';sheet.style.removeProperty('--sheet-drag');}
+function updateCompactHeader(){
+  const root=document.documentElement,top=$('.schedule-calendar-top');
+  const compact=Number(window.scrollY||document.scrollingElement?.scrollTop||0)>120&&$('.schedule-bottom-sheet').dataset.expanded==='true';
+  if(compact===(root.dataset.compactHeader==='true'))return;
+  const fullHeight=top.offsetHeight||0;root.dataset.compactHeader=String(compact);
+  if(compact)top.style.setProperty('--compact-reserve',Math.max(0,fullHeight-(top.offsetHeight||0))+'px');else top.style.removeProperty('--compact-reserve');
+  $('.schedule-brand-header').inert=compact;$('.schedule-calendar-top .calendar-head').inert=compact;
+}
 function setScheduleSheet(open){
   open=Boolean(open&&hasSelectedDay);
   $('.schedule-bottom-sheet').dataset.expanded=String(open);
@@ -30,10 +38,12 @@ function setScheduleSheet(open){
   $('[data-sheet-close]').hidden=!open;
   $('#schedule-sheet-body').inert=!open;
   resetSheetDrag();
+  updateCompactHeader();
 }
 async function refreshSchedules({rotateTip=false}={}){
   if(rotateTip){
     window.ClinicEyeTips?.show();
+    setScheduleTheme(false);
     calendarMonth=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}));selectedDate=new Date(calendarMonth);
     scheduleDoctor='';hasSelectedDay=false;sheetGesture=null;calendarGesture=null;ignoreSheetClickUntil=0;ignoreCalendarClickUntil=0;
     setScheduleSheet(false);$('#schedule-sheet-body').scrollTop=0;
@@ -45,6 +55,17 @@ async function refreshSchedules({rotateTip=false}={}){
   }
   await loadSchedules(true);
   return scheduleState==='ready';
+}
+function openScheduleDay(value){
+  const day=Number(value),max=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,0).getDate();
+  if(!Number.isInteger(day)||day<1||day>max)return;
+  selectedDate=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),day);hasSelectedDay=true;calendar();$('#schedule-sheet-body').scrollTop=0;setScheduleSheet(true);
+}
+function setScheduleTheme(dark){
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  $('[data-toggle-theme]')?.setAttribute('aria-pressed',String(dark));
+  if($('[data-theme-label]'))$('[data-theme-label]').textContent=dark?'라이트모드':'다크모드';
+  $('meta[name="theme-color"]')?.setAttribute('content',dark?'#151e2c':'#ffffff');
 }
 function moveScheduleMonth(step){
   const nextMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+step,1);
@@ -64,7 +85,16 @@ function openDoctorBio(id){
 document.addEventListener('click',event=>{
   if(Date.now()<ignoreSheetClickUntil&&event.target.closest('.schedule-bottom-sheet')){event.preventDefault();return;}
   if(Date.now()<ignoreCalendarClickUntil&&event.target.closest('#calendar')){event.preventDefault();return;}
+  const dayRegion=event.target.closest('[data-calendar-day]');
+  if(dayRegion?.dataset.calendarDay){openScheduleDay(dayRegion.dataset.calendarDay);return;}
   const button=event.target.closest('button');if(!button)return;
+  if(button.hasAttribute('data-toggle-theme')){setScheduleTheme(document.documentElement.dataset.theme!=='dark');return;}
+  if(button.hasAttribute('data-timetable-show-all')){
+    scheduleDoctor='';hasSelectedDay=false;sheetGesture=null;setScheduleSheet(false);$('#schedule-sheet-body').scrollTop=0;calendar();
+    const align=()=>{const offset=($('.schedule-calendar-top').getBoundingClientRect?.().bottom||0)+12;const table=$('#doctor-timetables');table.style.setProperty('scroll-margin-top',offset+'px');table.scrollIntoView({block:'start',behavior:'instant'});};
+    if(window.requestAnimationFrame)window.requestAnimationFrame(align);else align();
+    return;
+  }
   if(button.dataset.doctorBio!==undefined){openDoctorBio(button.dataset.doctorBio);return;}
   if(button.hasAttribute('data-bio-close')){$('#doctor-bio').close();return;}
   if(button.hasAttribute('data-schedule-retry')){refreshSchedules({rotateTip:true});return;}
@@ -82,9 +112,9 @@ document.addEventListener('click',event=>{
   if(button.dataset.month){
     moveScheduleMonth(Number(button.dataset.month));
   }
-  if(button.dataset.day){selectedDate=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),Number(button.dataset.day));hasSelectedDay=true;calendar();$('#schedule-sheet-body').scrollTop=0;setScheduleSheet(true);}
+  if(button.dataset.day)openScheduleDay(button.dataset.day);
 });
-document.addEventListener('keydown',event=>{if($('#doctor-bio').open)return;if(event.key==='Escape'&&$('.schedule-bottom-sheet').dataset.expanded==='true'){setScheduleSheet(false);$('[data-sheet-toggle]').focus({preventScroll:true});}});
+document.addEventListener('keydown',event=>{if($('#doctor-bio').open||$('#app-install-help')?.open)return;const region=event.target?.closest?.('[data-calendar-day]');if(region&&['Enter',' '].includes(event.key)){event.preventDefault();openScheduleDay(region.dataset.calendarDay);return;}if(event.key==='Escape'&&$('.schedule-bottom-sheet').dataset.expanded==='true'){setScheduleSheet(false);$('[data-sheet-toggle]').focus({preventScroll:true});}});
 document.addEventListener('touchstart',event=>{
   sheetGesture=null;calendarGesture=null;
   if(event.touches.length!==1||$('#doctor-bio').open)return;
@@ -131,6 +161,7 @@ document.addEventListener('touchcancel',()=>{finishCalendarGesture(true);finishS
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshSchedules();});
 window.addEventListener('focus',refreshSchedules);
 window.addEventListener('online',refreshSchedules);
+window.addEventListener('scroll',updateCompactHeader,{passive:true});
 window.setInterval(()=>{if(document.visibilityState==='visible')refreshSchedules();},window.scheduleProject.refreshIntervalMs);
 calendar();refreshSchedules();
 window.ClinicPullRefresh?.init({refresh:()=>refreshSchedules({rotateTip:true})});

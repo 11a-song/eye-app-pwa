@@ -1,10 +1,10 @@
 (function(){
   'use strict';
   let installPrompt=null;
-  const button=document.querySelector('[data-install-app]'),footer=document.querySelector('.schedule-install-footer'),dialog=document.querySelector('#app-install-help');
+  const button=document.querySelector('[data-install-app]'),dialog=document.querySelector('#app-install-help');
   const standalone=window.matchMedia('(display-mode: standalone)');
   const installed=()=>standalone.matches||navigator.standalone===true;
-  function sync(){if(footer)footer.hidden=installed();}
+  function sync(){if(button)button.hidden=installed();}
   function showHelp(){
     const ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
     let message;
@@ -15,7 +15,7 @@
     if(!dialog.open)dialog.showModal();
   }
   window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;sync();});
-  window.addEventListener('appinstalled',()=>{installPrompt=null;if(footer)footer.hidden=true;if(dialog.open)dialog.close();});
+  window.addEventListener('appinstalled',()=>{installPrompt=null;if(button)button.hidden=true;if(dialog.open)dialog.close();});
   standalone.addEventListener?.('change',sync);
   document.addEventListener('click',async event=>{
     if(event.target.closest('[data-install-close]')){dialog.close();return;}
