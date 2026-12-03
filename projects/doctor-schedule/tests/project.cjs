@@ -5,9 +5,10 @@ for(const match of read('index.html').matchAll(/(?:src|href)="([^"#:]+)"/g)){if(
 assert.ok(!read('index.html').includes('../'),'runtime has no parent dependency');
 const nodes=new Map(),handlers={},windowEvents={},queries=[];
 let scrollCalls=0;
-function node(selector){if(!nodes.has(selector))nodes.set(selector,{innerHTML:'',textContent:'',href:'',dataset:{},attrs:{},style:{setProperty(){},removeProperty(){}},setAttribute(key,value){this.attrs[key]=value;},querySelector:node,scrollIntoView(){scrollCalls++;},focus(){}});return nodes.get(selector);}
+function node(selector){if(!nodes.has(selector))nodes.set(selector,{innerHTML:'',textContent:'',href:'',dataset:{},attrs:{},style:{setProperty(){},removeProperty(){}},setAttribute(key,value){this.attrs[key]=value;},querySelector:node,scrollIntoView(){scrollCalls++;},focus(){},showModal(){this.open=true;},close(){this.open=false;}});return nodes.get(selector);}
 let failed=false,interval,closures=[];
 const raw={doctors:[{id:1,name:'테스트 <원장>',color:'#2d83f5'}],doctor_weekly_schedules:[{id:1,doctor_id:1,weekday:1,period:'full',end_time:'19:00',saturday_weeks:'all'}],doctor_date_schedules:[],clinic_hours:[{id:'weekday',start_time:'08:30',end_time:'17:00'}]};
+raw.doctor_about_profiles=[{doctor_id:1,career:['전문의 약력','<script>unsafe</script>'],profile_photo_url:'javascript:alert(1)',is_visible:true}];
 const context=vm.createContext({URL,URLSearchParams,AbortSignal,Date,Intl,console,
   document:{visibilityState:'visible',querySelector:node,addEventListener:(name,fn)=>handlers[name]=fn},
   window:{addEventListener:(name,fn)=>windowEvents[name]=fn,setInterval:fn=>interval=fn,matchMedia:()=>({matches:true})},
@@ -18,7 +19,8 @@ for(const file of ['config.js','scripts/supabase-config.js','scripts/holidays.js
 const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediate(resolve));};
 (async()=>{
   await flush();assert.equal(vm.runInContext('scheduleState',context),'ready');
-  assert.equal(queries.length,5);assert.ok(queries.every(query=>query.url.startsWith('https://issyhftzmzpudoeidoum.supabase.co/rest/v1/')));
+  assert.equal(queries.length,6);assert.ok(queries.every(query=>query.url.startsWith('https://issyhftzmzpudoeidoum.supabase.co/rest/v1/')));
+  assert.equal(new URL(queries.find(query=>query.url.includes('doctor_about_profiles')).url).searchParams.get('order'),'doctor_id.asc','profiles use their actual primary key');
   assert.ok(!node('#main').innerHTML.includes('eye-tip-banner'));assert.ok(node('#main').innerHTML.includes('id="pull-refresh"'),'pull refresh indicator remains available');
   assert.ok(queries.every(query=>query.options.cache==='no-store'&&!query.options.method),'shared DB is read-only, never cached');
   assert.doesNotMatch(read('index.html'),/schedule-footer|id="shared-admin"|id="sync-status"/,'page ends with clinic hours, without footer controls');
@@ -28,7 +30,10 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   assert.ok(node('#main').innerHTML.indexOf('id="doctor-filters"')<node('#main').innerHTML.indexOf('id="calendar"'),'doctor buttons precede calendar');
   assert.ok(!node('#main').innerHTML.includes('calendar-key'));
   assert.ok(!node('#calendar').innerHTML.includes('day-dots'),'calendar omits repeated work markers');
-  const click=attributes=>handlers.click({target:{closest:()=>({dataset:attributes,hasAttribute:name=>name==='data-sheet-close'&&attributes.close||name==='data-sheet-toggle'&&attributes.toggle})}});
+  const click=attributes=>handlers.click({target:{closest:()=>({dataset:attributes,hasAttribute:name=>name==='data-sheet-close'&&attributes.close||name==='data-sheet-toggle'&&attributes.toggle||name==='data-bio-close'&&attributes.bioClose})}});
+  click({doctorBio:'1'});assert.equal(node('#doctor-bio').open,true);assert.match(node('#doctor-bio-content').innerHTML,/전문의 약력/);assert.match(node('#doctor-bio-content').innerHTML,/&lt;script&gt;/);assert.ok(!node('#doctor-bio-content').innerHTML.includes('<script>'));assert.equal(node('#doctor-bio-photo').src,'assets/doctor-placeholder.svg','unsafe profile photo falls back');
+  click({bioClose:true});assert.equal(node('#doctor-bio').open,false);
+  vm.runInContext('scheduleData.aboutProfiles[0].is_visible=false',context);click({doctorBio:'1'});assert.ok(!node('#doctor-bio-content').innerHTML.includes('전문의 약력'),'hidden career is not shown');click({bioClose:true});vm.runInContext('scheduleData.aboutProfiles[0].is_visible=true',context);
   assert.ok(!node('#calendar').innerHTML.includes('calendar-work-label'),'initial unselected view shows no work labels');assert.equal(node('#doctor-timetables').hidden,true);
   const originalDoctors=vm.runInContext('scheduleData.doctors',context);
   context.orderedDoctors=['이정진','최한솔','심종우','이택관','정진호'].map((name,index)=>({id:String(index+10),name,color:'#2d83f5',weekdays:[],weeklySchedules:[]}));

@@ -67,3 +67,15 @@
 .clinic-contact-button:hover{filter:brightness(.96)}
 .clinic-contact-button:active{transform:scale(.98)}
 @media(prefers-reduced-motion:reduce){.clinic-contact-button{transition:none}}
+.doctor-bio-dialog{width:min(420px,calc(100% - 32px));max-height:calc(100dvh - 48px);padding:28px 24px;border:0;border-radius:24px;background:#fff;color:var(--text);overflow-y:auto;box-shadow:0 16px 56px #0b17383d}
+.doctor-bio-dialog::backdrop{background:rgba(10,18,32,.5)}
+.doctor-bio-dialog>.schedule-sheet-close{position:absolute;top:18px;right:18px;transform:none}
+.doctor-bio-heading{display:flex;align-items:center;gap:16px;padding-right:34px;margin-bottom:24px}
+.doctor-bio-heading img{width:88px;height:88px;flex:0 0 88px;object-fit:cover;border-radius:50%;border:1px solid #e3e8ef;background:#f0f4fe}
+.doctor-bio-heading span{font-size:13px;color:#78818c}
+.doctor-bio-heading h2{margin:4px 0 0;font-size:24px;line-height:1.4;font-weight:700}
+.doctor-bio-career h3{margin:0 0 12px;font-size:18px}
+.doctor-bio-career ul{margin:0;padding-left:19px;font-size:16px;line-height:1.8}
+.doctor-bio-career li+li{margin-top:7px}
+.doctor-bio-empty{font-size:15px;color:#78818c}
+@media(max-width:360px){.doctor-bio-dialog{padding:24px 18px}.doctor-bio-heading{gap:12px}.doctor-bio-heading img{width:68px;height:68px;flex-basis:68px}.doctor-bio-heading h2{font-size:21px}}

@@ -36,9 +36,21 @@ async function refreshSchedules({rotateTip=false}={}){
   await loadSchedules(true);
   return scheduleState==='ready';
 }
+function openDoctorBio(id){
+  const doctor=scheduleData.doctors.find(row=>String(row.id)===String(id));if(!doctor)return;
+  const profile=scheduleData.aboutProfiles?.find(row=>String(row.doctor_id)===String(id)&&row.is_visible!==false);
+  $('#doctor-bio-name').textContent=doctor.name.replace(/\s*원장\s*$/,'').trim();
+  $('#doctor-bio-photo').src=safeContentUrl(profile?.profile_photo_url)||safeContentUrl(doctor.photoUrl)||'assets/doctor-placeholder.svg';
+  $('#doctor-bio-photo').alt=doctor.name+' 사진';
+  const career=Array.isArray(profile?.career)?profile.career.filter(line=>typeof line==='string'&&line.trim()):[];
+  $('#doctor-bio-content').innerHTML=career.length?`<ul>${career.map(line=>`<li>${escapeHtml(line)}</li>`).join('')}</ul>`:`<p class="doctor-bio-empty">${scheduleData.aboutProfiles==null?'약력을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.':'등록된 약력이 없습니다.'}</p>`;
+  if(!$('#doctor-bio').open)$('#doctor-bio').showModal();
+}
 document.addEventListener('click',event=>{
   if(Date.now()<ignoreSheetClickUntil&&event.target.closest('.schedule-bottom-sheet')){event.preventDefault();return;}
   const button=event.target.closest('button');if(!button)return;
+  if(button.dataset.doctorBio!==undefined){openDoctorBio(button.dataset.doctorBio);return;}
+  if(button.hasAttribute('data-bio-close')){$('#doctor-bio').close();return;}
   if(button.hasAttribute('data-schedule-retry')){refreshSchedules({rotateTip:true});return;}
   if(button.hasAttribute('data-sheet-close')){setScheduleSheet(false);$('[data-sheet-toggle]').focus({preventScroll:true});return;}
   if(button.hasAttribute('data-sheet-toggle')){setScheduleSheet($('.schedule-bottom-sheet').dataset.expanded!=='true');return;}
@@ -58,7 +70,7 @@ document.addEventListener('click',event=>{
   }
   if(button.dataset.day){selectedDate=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),Number(button.dataset.day));hasSelectedDay=true;calendar();$('#schedule-sheet-body').scrollTop=0;setScheduleSheet(true);}
 });
-document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('.schedule-bottom-sheet').dataset.expanded==='true'){setScheduleSheet(false);$('[data-sheet-toggle]').focus({preventScroll:true});}});
+document.addEventListener('keydown',event=>{if($('#doctor-bio').open)return;if(event.key==='Escape'&&$('.schedule-bottom-sheet').dataset.expanded==='true'){setScheduleSheet(false);$('[data-sheet-toggle]').focus({preventScroll:true});}});
 document.addEventListener('touchstart',event=>{
   if(event.touches.length!==1||!event.target.closest('.schedule-bottom-sheet')||$('.schedule-bottom-sheet').dataset.expanded!=='true')return;
   const body=event.target.closest('.schedule-sheet-body'),point=event.touches[0];

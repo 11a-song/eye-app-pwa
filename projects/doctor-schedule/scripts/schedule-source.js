@@ -8,11 +8,11 @@
     var publishableKey = window.clinicBackend.publishableKey;
 
     // 날짜별 일정이 늘어나도 기본 조회 건수 제한으로 누락되지 않게 나눠 읽습니다.
-    async function readRows(table, columns) {
+    async function readRows(table, columns,orderKey='id') {
       var rows = [];
       var size = 1000;
       while (true) {
-        var query = new URLSearchParams({ select: columns, order: 'id.asc', offset: String(rows.length), limit: String(size) });
+        var query = new URLSearchParams({ select: columns, order: orderKey+'.asc', offset: String(rows.length), limit: String(size) });
         var response = await fetch(projectUrl + '/rest/v1/' + table + '?' + query, {
           headers: { apikey: publishableKey }, cache: 'no-store', signal: AbortSignal.timeout(15000)
         });
@@ -51,7 +51,8 @@
       readRows('doctor_date_schedules', 'id,doctor_id,schedule_date,period,end_time,am_period,pm_period'),
       readRows('doctor_closures', 'id,doctor_id,start_date,end_date'),
       // 진료시간 테이블이 아직 없는 환경에서도 원장별 일정 조회는 유지합니다.
-      readRows('clinic_hours', 'id,start_time,end_time').catch(function () { return []; })
+      readRows('clinic_hours', 'id,start_time,end_time').catch(function () { return []; }),
+      readRows('doctor_about_profiles','doctor_id,career,profile_photo_url,is_visible','doctor_id').catch(function () { return null; })
     ]);
     // 기존 달력의 표시 형태로 변환하여 디자인과 근무 구분을 유지합니다.
     var doctors = result[0].map(function (doctor) {
@@ -75,6 +76,6 @@
       var doctor = doctors.find(function (item) { return item.id === String(row.doctor_id); });
       return doctor ? { doctorId: doctor.id, doctorName: doctor.name, startDate: row.start_date, endDate: row.end_date } : null;
     }).filter(Boolean);
-    return { doctors: doctors, schedules: schedules, closures: closures, clinicHours: result[4] };
+    return { doctors: doctors, schedules: schedules, closures: closures, clinicHours: result[4],aboutProfiles:result[5] };
   };
 }());
