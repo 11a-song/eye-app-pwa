@@ -17,6 +17,9 @@ const context=vm.createContext({URL,URLSearchParams,AbortSignal,Date,Intl,consol
 });
 for(const file of ['scripts/theme.js','config.js','scripts/supabase-config.js','scripts/holidays.js','scripts/schedule-model.js','scripts/schedule-source.js','scripts/timetable.js','scripts/schedule-view.js','scripts/eye-tips.js','app.js'])vm.runInContext(read(file),context,{filename:file});
 function reloadTheme(){const page={dataset:{}};const next=vm.createContext({window:{localStorage:context.window.localStorage},document:{documentElement:page,querySelector:()=>null}});vm.runInContext(read('scripts/theme.js'),next);return page.dataset.theme;}
+assert.equal(context.document.documentElement.dataset.appReady,'true','launch screen ends after the initial calendar render without waiting for the DB');
+assert.match(read('index.html'),/noscript><style>\.app-launch-screen\{display:none\}/,'disabled JavaScript cannot leave the launch overlay stuck');
+assert.match(read('index.html'),/animation:launch-fallback 0s 8s forwards/,'script loading failure cannot leave the launch overlay indefinitely');
 const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediate(resolve));};
 (async()=>{
   const lee={id:'lee',name:'이정진 원장',weekdays:[1,2],weeklySchedules:[{weekday:1,period:'full'},{weekday:2,period:'full'}]};
@@ -61,11 +64,9 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   const allDoctorDetails=node('#schedule-detail').innerHTML;
   click({scheduleDoctor:'1'});assert.match(node('#calendar').innerHTML,/dot-full/);assert.match(node('#calendar').innerHTML,/<span>종일<\/span>/);assert.ok(!node('#calendar').innerHTML.includes('dot-am'));assert.equal(node('#doctor-timetables').hidden,false);assert.match(node('#doctor-timetables').innerHTML,/테스트 &lt;원장&gt;/);
   assert.equal(node('#schedule-detail').innerHTML,allDoctorDetails,'doctor filter must not change bottom-sheet contents');
-  assert.match(node('#doctor-filters').innerHTML,/doctor-schedule-heading/,'selected doctor has a heading beneath the buttons');
+  assert.ok(!node('#doctor-filters').innerHTML.includes('doctor-schedule-heading'),'selected doctor does not add a heading beneath the buttons');
   assert.equal((node('#doctor-filters').innerHTML.match(/data-schedule-doctor="1"/g)||[]).length,1,'original selected doctor button remains beside the other doctors');
-  assert.match(node('#doctor-filters').innerHTML,/ 전문의 진료일정<\/h2>/);
   assert.ok(node('#doctor-filters').innerHTML.indexOf('data-schedule-doctor="1"')<node('#doctor-filters').innerHTML.indexOf('data-schedule-doctor="2"'),'original button order remains unchanged');
-  assert.ok(node('#doctor-filters').innerHTML.indexOf('doctor-schedule-heading')>node('#doctor-filters').innerHTML.lastIndexOf('data-schedule-doctor="2"'),'heading follows the original doctor buttons');
   assert.match(node('#doctor-timetables').innerHTML,/class="timetable-show-all" data-timetable-show-all>전체보기/,'single doctor timetable offers all doctors');
   click({scheduleDoctor:'2'});assert.match(node('#calendar').innerHTML,/dot-am/);assert.match(node('#calendar').innerHTML,/<span>오전진료<\/span>/);assert.equal(node('#schedule-detail').innerHTML,allDoctorDetails);assert.match(node('#doctor-timetables').innerHTML,/다른/);assert.ok(!node('#doctor-timetables').innerHTML.includes('테스트'));
   click({day:'10'});assert.match(node('#schedule-detail').innerHTML,/다른/);assert.match(node('#schedule-detail').innerHTML,/테스트/,'selecting a date with an active doctor filter still shows every doctor');

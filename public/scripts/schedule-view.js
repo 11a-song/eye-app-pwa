@@ -4,8 +4,8 @@ function schedule() {
 function renderDoctorFilters(){
   const name=doctor=>doctor.name.replace(/\s*원장\s*$/,'').trim();
   const button=(id,label,color,expanded=false)=>`<button type="button" class="doctor-filter ${id?'':'all-filter'}${expanded?' doctor-filter-expanded':''}" data-schedule-doctor="${escapeHtml(id)}" ${color?`style="--doctor-color:${color}"`:''} aria-pressed="${scheduleDoctor===id}">${color&&!expanded?'<span class="doctor-filter-dot" aria-hidden="true"></span>':''}${escapeHtml(label)}</button>`;
-  const doctors=orderedScheduleDoctors(),selected=doctors.find(doctor=>doctor.id===scheduleDoctor);
-  const html=button('','전체')+doctors.map(doctor=>button(doctor.id,name(doctor),doctorColor(doctor))).join('')+(selected?`<h2 class="doctor-schedule-heading">${escapeHtml(name(selected))} 전문의 진료일정</h2>`:'');
+  const doctors=orderedScheduleDoctors();
+  const html=button('','전체')+doctors.map(doctor=>button(doctor.id,name(doctor),doctorColor(doctor))).join('');
   const filters=$('#doctor-filters');if(filters.innerHTML!==html)filters.innerHTML=html;
 }
 async function loadSchedules(force = false) {
