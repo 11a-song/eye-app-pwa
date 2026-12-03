@@ -70,6 +70,16 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   const afternoonRows=node('#doctor-timetables').innerHTML.match(/<tbody>([\s\S]*?)<\/tbody>/)[1].split('</tr>');
   assert.ok(!afternoonRows[0].includes('schedule-work-dot'));assert.match(afternoonRows[0],/class="timetable-no-work"[^>]*>-<\/span>/);assert.match(afternoonRows[1],/dot-full/);assert.ok(!afternoonRows[1].includes('timetable-end-time'),'explicit afternoon shows a full dot, including when ending at five');
   savedRule.period='full';
+  savedRule.am_period='surgery';savedRule.pm_period='surgery';vm.runInContext('calendar()',context);
+  assert.equal((node('#doctor-timetables').innerHTML.match(/class="timetable-surgery"/g)||[]).length,2,'both half-day timetable cells show surgery');
+  assert.match(vm.runInContext("calendarWorkMarker({doctorId:'1',period:'surgery',amPeriod:'surgery',pmPeriod:'surgery'},'2030-06-10',true)",context),/<span>수술<\/span>/);
+  savedRule.pm_period='full';vm.runInContext('calendar()',context);
+  assert.equal((node('#doctor-timetables').innerHTML.match(/class="timetable-surgery"/g)||[]).length,1,'AM surgery and PM clinic render independently');
+  assert.match(vm.runInContext("calendarWorkMarker({doctorId:'1',period:'afternoon',amPeriod:'surgery',pmPeriod:'full'},'2030-06-10',true)",context),/<span>오후<\/span>/);
+  savedRule.am_period='none';savedRule.pm_period='none';vm.runInContext('calendar()',context);
+  assert.equal((node('#doctor-timetables').innerHTML.match(/aria-label="일정 없음"/g)||[]).length,2,'explicit blanks have empty cells');
+  assert.equal(vm.runInContext("selectedSchedule('2030-06-10','1').entries.length",context),0,'blank schedule is excluded from date details and calendar dots');
+  delete savedRule.am_period;delete savedRule.pm_period;
   savedRule.end_time='19:00';vm.runInContext('calendar()',context);assert.equal((node('#doctor-timetables').innerHTML.match(/dot-full/g)||[]).length,2);assert.ok(!node('#doctor-timetables').innerHTML.includes('dot-pm'),'weekly 7pm full day has two filled dots');click({scheduleDoctor:'1'});
   context.window.holidayData.dates['2030-06-11']='테스트 공휴일';context.window.holidayData.dates['2030-06-12']='대체공휴일';
   vm.runInContext('calendar()',context);

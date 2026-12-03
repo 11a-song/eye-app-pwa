@@ -56,7 +56,7 @@ function renderScheduleDetail() {
   const doctorById = id => scheduleData.doctors.find(doctor => doctor.id === id);
   const heading = (doctor,closed,label) => {
     const photo = safeContentUrl(doctor?.photoUrl) || 'assets/doctor-placeholder.svg';
-    const tag=closed||label==='오전'||label==='오후'?`<span class="period-tag ${closed?'closed-tag':label==='오전'?'morning-tag':'afternoon-tag'}">${label}</span>`:'';
+    const tag=closed||label==='오전'||label==='오후'||label==='수술'?`<span class="period-tag ${closed?'closed-tag':label==='오전'?'morning-tag':label==='수술'?'surgery-tag':'afternoon-tag'}">${label}</span>`:'';
     return `<div class="schedule-doctor"><img class="schedule-portrait" src="${escapeHtml(photo)}" alt="" style="--doctor-color:${doctorColor(doctor)}"><strong>${escapeHtml((doctor?.name || '의료진').replace(/\s*원장\s*$/,''))}</strong><span class="doctor-title">안과전문의</span>${tag}</div>`;
   };
   detail.innerHTML = day.closures.map(closure => `<article class="schedule-entry">${heading(doctorById(closure.doctorId),true,'휴진')}<p class="schedule-time closure-time"><span>| 휴진일 |</span> <strong>${formatClosureDates(closure)}</strong></p></article>`).join('') + day.entries.map(entry => {

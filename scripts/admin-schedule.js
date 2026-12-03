@@ -39,7 +39,7 @@
         const rows=(key==='doctors'?doctors:(data[key]||[])).filter(row=>{const text=def.fields.map(field=>valueLabel(key,field,row,doctors)).join(' ').normalize('NFC').toLocaleLowerCase();return terms.every(term=>text.includes(term));});
         if(!rows.length){contents.append(make('p',terms.length?'검색 결과가 없습니다.':'등록된 항목이 없습니다.','schedule-empty'));return;}
         if(key==='weekly'){
-          contents.append(make('p','진료 구분과 토요일 주차를 변경하면 바로 저장됩니다. 삭제 등 상세 수정은 편집을 눌러 주세요.','schedule-inline-hint'));
+          contents.append(make('p','진료 구분과 격주 여부를 변경하면 바로 저장됩니다. 삭제 등 상세 수정은 편집을 눌러 주세요.','schedule-inline-hint'));
           const groups=new Map();
           for(const row of rows){const id=String(row.doctor_id);if(!groups.has(id))groups.set(id,[]);groups.get(id).push(row);}
           for(const [id,items] of Array.from(groups).sort((a,b)=>doctors.findIndex(d=>String(d.id)===a[0])-doctors.findIndex(d=>String(d.id)===b[0]))){
@@ -51,17 +51,20 @@
             const days=[1,2,3,4,5,6];if(items.some(row=>Number(row.weekday)===0))days.push(0);
             for(const label of ['구분',...days.map(day=>weekdays[day]+'요일')]){const th=make('th',label);th.scope='col';headRow.append(th);}head.append(headRow);table.append(head);
             const body=make('tbody');
-            const modeRow=make('tr'),weeksRow=make('tr'),actionsRow=make('tr');
-            for(const [tr,label] of [[modeRow,'진료 구분'],[weeksRow,'토요일 주차'],[actionsRow,'관리']]){const th=make('th',label);th.scope='row';tr.append(th);body.append(tr);}
+            const modeRow=make('tr'),pmRow=make('tr'),weeksRow=make('tr'),actionsRow=make('tr');
+            for(const [tr,label] of [[modeRow,'오전'],[pmRow,'오후'],[weeksRow,'격주 여부'],[actionsRow,'관리']]){const th=make('th',label);th.scope='row';tr.append(th);body.append(tr);}
             for(const day of days){
               const row=items.find(item=>Number(item.weekday)===day);
-              if(!row){modeRow.append(make('td','미등록','schedule-not-applicable'));weeksRow.append(make('td','—','schedule-not-applicable'));actionsRow.append(make('td','—','schedule-not-applicable'));continue;}
+              if(!row){modeRow.append(make('td','미등록','schedule-not-applicable'));pmRow.append(make('td','미등록','schedule-not-applicable'));weeksRow.append(make('td','—','schedule-not-applicable'));actionsRow.append(make('td','—','schedule-not-applicable'));continue;}
               const modeCell=make('td'),mode=make('select');mode.setAttribute('aria-label',name+' '+weekdays[row.weekday]+'요일 진료 구분');
-              for(const [value,label] of Object.entries({morning:'오전 진료',afternoon:'오후 진료',until_five:'오후 5시까지',full:Number(row.weekday)===6?'종일 · ~5시':'종일 · ~7시'})){const option=make('option',label);option.value=value;mode.append(option);}
-              mode.value=window.ClinicAdminModel.scheduleMode(row);mode.disabled=!available||typeof onSave!=='function';modeCell.append(mode);
+              const choices=window.ClinicAdminModel.scheduleChoices,slots=window.ClinicAdminModel.scheduleSlots(row),pm=make('select');
+              mode.setAttribute('aria-label',name+' '+weekdays[row.weekday]+'요일 오전 진료 구분');pm.setAttribute('aria-label',name+' '+weekdays[row.weekday]+'요일 오후 진료 구분');
+              for(const select of [mode,pm])for(const [value,label] of Object.entries(choices)){const option=make('option',label);option.value=value;select.append(option);}
+              mode.value=slots.am;pm.value=slots.pm;mode.disabled=!available||typeof onSave!=='function';pm.disabled=mode.disabled;modeCell.append(mode);
+              const pmCell=make('td');pmCell.append(pm);pmRow.append(pmCell);
               const status=make('span','','schedule-inline-status');status.setAttribute('role','status');modeCell.append(status);modeRow.append(modeCell);
               const weeksCell=make('td');let weeks;
-              if(Number(row.weekday)===6){weeks=make('select');weeks.setAttribute('aria-label',name+' 토요일 주차');
+              if(Number(row.weekday)===6){weeks=make('select');weeks.setAttribute('aria-label',name+' 격주 여부');
                 for(const [value,label] of Object.entries({all:'매주 토요일',first_third:'첫째·셋째 토요일',second_fourth:'둘째·넷째 토요일'})){const option=make('option',label);option.value=value;weeks.append(option);}
                 weeks.value=row.saturday_weeks||'all';weeks.disabled=mode.disabled;weeksCell.append(weeks);
               }else weeksCell.append(make('span','—','schedule-not-applicable'));
@@ -72,11 +75,11 @@
                 saving=true;status.textContent='저장 중…';status.dataset.state='saving';
                 const controls=['button','input','select'].flatMap(tag=>Array.from(stack.querySelectorAll(tag))).map(node=>[node,node.disabled]);
                 controls.forEach(([node])=>node.disabled=true);
-                try{await onSave('weekly',{doctor_id:row.doctor_id,weekday:row.weekday,period:mode.value,saturday_weeks:weeks?.value||'all'},row);status.textContent='저장되었습니다.';status.dataset.state='saved';}
-                catch(error){mode.value=window.ClinicAdminModel.scheduleMode(row);if(weeks)weeks.value=row.saturday_weeks||'all';status.textContent=error.message||'저장하지 못했습니다.';status.dataset.state='error';}
+                try{await onSave('weekly',{doctor_id:row.doctor_id,weekday:row.weekday,am_period:mode.value,pm_period:pm.value,saturday_weeks:weeks?.value||'all'},row);status.textContent='저장되었습니다.';status.dataset.state='saved';}
+                catch(error){const saved=window.ClinicAdminModel.scheduleSlots(row);mode.value=saved.am;pm.value=saved.pm;if(weeks)weeks.value=row.saturday_weeks||'all';status.textContent=error.message||'저장하지 못했습니다.';status.dataset.state='error';}
                 finally{saving=false;controls.forEach(([node,disabled])=>node.disabled=disabled);}
               }
-              mode.onchange=saveInline;if(weeks)weeks.onchange=saveInline;
+              mode.onchange=saveInline;pm.onchange=saveInline;if(weeks)weeks.onchange=saveInline;
             }
             table.append(body);scroll.append(table);group.append(scroll);contents.append(group);
           }

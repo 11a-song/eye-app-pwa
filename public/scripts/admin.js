@@ -12,7 +12,8 @@
     if(error?.code==='23503')return '관련된 원장 또는 다른 항목이 있어 처리할 수 없습니다. 연결된 항목을 먼저 확인해 주세요.';
     if(error?.code==='23505')return '같은 원장·날짜 또는 같은 구분의 항목이 이미 있습니다. 기존 항목을 편집해 주세요.';
     if(error?.code==='42501')return '저장 권한이 없습니다. 관리자 역할과 DB 정책을 확인해 주세요.';
-    if(error?.code==='23514')return '진료 구분을 저장하지 못했습니다. 오후진료를 처음 사용하는 경우 DB 진료 구분 업데이트가 필요합니다.';
+    if(error?.code==='23514')return '진료 구분을 저장하지 못했습니다. 오후 진료·수술을 처음 사용하는 경우 DB 진료 구분 업데이트가 필요합니다.';
+    if(['PGRST204','42703'].includes(error?.code)&&/am_period|pm_period/.test(error.message||''))return '오전·오후 일정 저장을 위한 DB 업데이트가 필요합니다. sql/20261203-schedule-surgery.sql을 적용해 주세요.';
     if(error?.code==='PGRST202')return '원장 순서 저장 기능의 DB 설정이 필요합니다. sql/20261203-doctor-order.sql을 적용해 주세요.';
     if(error?.code==='40001')return '원장 목록이 변경되었습니다. 새로고침 후 순서를 다시 조정해 주세요.';
     if(['42P01','PGRST205'].includes(error?.code))return '필요한 테이블이 아직 준비되지 않았습니다. 새 프로젝트의 DB 설정을 확인해 주세요.';
@@ -164,6 +165,7 @@
       input.name=field.key;input.required=!!field.required;input.disabled=!!row&&def.manualKey&&field.key===(def.key||'id');
       let value=row?.[field.key]??field.default??'';
       if(field.key==='period'&&['weekly','dates'].includes(key))value=window.ClinicAdminModel.scheduleMode(row);
+      if(['am_period','pm_period'].includes(field.key)&&['weekly','dates'].includes(key))value=window.ClinicAdminModel.scheduleSlots(row||{})[field.key==='am_period'?'am':'pm'];
       if(field.key==='end_time')value=String(row?.end_time||(Number(row?.weekday)===6?'17:00':field.default||'19:00')).slice(0,5);
       if(field.type==='checkbox')input.checked=Boolean(value);
       else if(field.type==='lines')input.value=Array.isArray(value)?value.join('\n'):value;
@@ -176,9 +178,10 @@
     }
     function scheduleFields(event){
       if(!['weekly','dates'].includes(editingKey))return;
-      const mode=form.elements.namedItem('period').value,end=form.elements.namedItem('end_time');
+      const slots={am:form.elements.namedItem('am_period').value,pm:form.elements.namedItem('pm_period').value},end=form.elements.namedItem('end_time');
+      form.elements.namedItem('period').value=window.ClinicAdminModel.slotPeriod(slots);
       const saturday=editingKey==='weekly'?Number(form.elements.namedItem('weekday').value)===6:new Date(form.elements.namedItem('schedule_date').value+'T12:00:00').getDay()===6;
-      end.value=mode==='morning'?'13:00':mode==='until_five'||saturday?'17:00':'19:00';end.disabled=true;end.closest('label').hidden=true;
+      end.value=slots.pm!=='none'?(slots.pm==='until_five'||saturday?'17:00':'19:00'):slots.am!=='none'?'13:00':'';end.disabled=true;end.closest('label').hidden=true;
       if(editingKey==='weekly'){const weeks=form.elements.namedItem('saturday_weeks');const saturday=form.elements.namedItem('weekday').value==='6';weeks.disabled=!saturday;weeks.closest('label').hidden=!saturday;}
     }
     fields.onchange=scheduleFields;scheduleFields();editor.showModal();

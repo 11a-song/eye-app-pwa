@@ -19,6 +19,10 @@
         var payload = await response.json();
         var result = response.ok ? { data: payload } : { error: payload };
         // 종료 시간 SQL 적용 전에도 기존 일정은 계속 표시합니다.
+        if (result.error && ['42703', 'PGRST204'].includes(result.error.code) && (columns.includes(',am_period')||columns.includes(',pm_period'))) {
+          columns = columns.replace(',am_period', '').replace(',pm_period', '');
+          continue;
+        }
         if (result.error && ['42703', 'PGRST204'].includes(result.error.code) && columns.includes(',sort_order')) {
           columns = columns.replace(',sort_order', '');
           continue;
@@ -43,8 +47,8 @@
     }
     var result = await Promise.all([
       readRows('doctors', 'id,name,initial,color,photo_url,sort_order'),
-      readRows('doctor_weekly_schedules', 'id,doctor_id,weekday,period,end_time,saturday_weeks'),
-      readRows('doctor_date_schedules', 'id,doctor_id,schedule_date,period,end_time'),
+      readRows('doctor_weekly_schedules', 'id,doctor_id,weekday,period,end_time,saturday_weeks,am_period,pm_period'),
+      readRows('doctor_date_schedules', 'id,doctor_id,schedule_date,period,end_time,am_period,pm_period'),
       readRows('doctor_closures', 'id,doctor_id,start_date,end_date'),
       // 진료시간 테이블이 아직 없는 환경에서도 원장별 일정 조회는 유지합니다.
       readRows('clinic_hours', 'id,start_time,end_time').catch(function () { return []; })
@@ -63,7 +67,7 @@
       return doctors.some(function (doctor) { return doctor.id === String(row.doctor_id); });
     }).map(function (row) {
       return {
-        doctorId: String(row.doctor_id), date: row.schedule_date, period: row.period, endTime: row.end_time,
+        doctorId: String(row.doctor_id), date: row.schedule_date, period: row.period, endTime: row.end_time, amPeriod:row.am_period, pmPeriod:row.pm_period,
         time: row.period === 'morning' ? '오전 진료' : '종일 진료'
       };
     });

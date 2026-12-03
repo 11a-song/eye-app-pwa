@@ -17,11 +17,29 @@
       return doctor.weekdays.includes(weekday) && matchesWeek && !specific.some(row => row.doctorId === doctor.id);
     }).map(doctor => {
       const rule = doctor.weeklySchedules.find(row => Number(row.weekday) === weekday);
-      return { doctorId: doctor.id, date, period: rule.period, endTime: rule.end_time };
+      return { doctorId: doctor.id, date, period: rule.period, endTime: rule.end_time,amPeriod:rule.am_period,pmPeriod:rule.pm_period };
     });
-    return weekly.concat(specific).filter(row => (!doctorId || row.doctorId === doctorId) && !closuresOn(data, date, row.doctorId).length);
+    return weekly.concat(specific).filter(row => !(slots(row).am==='none'&&slots(row).pm==='none') && (!doctorId || row.doctorId === doctorId) && !closuresOn(data, date, row.doctorId).length);
+  }
+  function slots(entry){
+    const mode=entry.period||'full',short=mode==='until_five'||(mode==='full'&&String(entry.endTime||entry.end_time||'').slice(0,5)==='17:00');
+    return {am:entry.amPeriod??entry.am_period??(mode==='none'||mode==='afternoon'?'none':mode==='surgery'?'surgery':'full'),pm:entry.pmPeriod??entry.pm_period??(mode==='none'||mode==='morning'?'none':mode==='surgery'?'surgery':short?'until_five':'full')};
   }
   function workHours(entry, date, clinicHours=[]) {
+    if(entry.amPeriod!=null||entry.pmPeriod!=null){
+      const s=slots(entry),clinic=value=>value==='full'||value==='until_five',am=clinic(s.am),pm=clinic(s.pm),saturday=new Date(date+'T12:00:00').getDay()===6;
+      const lunch=clinicHours.find(row=>row.id==='lunch')?.end_time,startPm=/^\d{2}:\d{2}(:\d{2})?$/.test(lunch||'')?lunch.slice(0,5):'14:00';
+      const holiday=(window.holidayData?.dates||{})[date]||'',substitute=holiday.includes('대체공휴일');
+      const end=substitute?'19:00':s.pm==='until_five'||saturday?'17:00':'19:00';
+      if(am&&pm)return holiday&&!substitute?{label:'오전',hours:'08:30 ~ 13:00'}:{label:'종일',hours:`08:30 ~ ${end}`};
+      if(am)return {label:'오전',hours:'08:30 ~ 13:00'};
+      if(pm)return {label:'오후',hours:`${startPm} ~ ${end}`};
+      return {label:'수술',hours:`${s.am==='surgery'?'08:30':startPm} ~ ${s.pm==='surgery'?end:'13:00'}`};
+    }
+    if(entry.period==='surgery'){
+      const saturday=new Date(date+'T12:00:00').getDay()===6;
+      return {label:'수술',hours:`08:30 ~ ${String(entry.endTime||(saturday?'17:00':'19:00')).slice(0,5)==='17:00'?'17:00':'19:00'}`};
+    }
     const holiday = (window.holidayData?.dates || {})[date] || '';
     const substitute = holiday.includes('대체공휴일');
     const morning = !substitute && (Boolean(holiday) || entry.period === 'morning');
@@ -34,5 +52,5 @@
     }
     return { label: morning ? '오전' : '종일', hours: morning ? '08:30 ~ 13:00' : end.slice(0, 5) === '17:00' ? '08:30 ~ 17:00' : '08:30 ~ 19:00' };
   }
-  window.ClinicSchedule = { entries, closuresOn, workHours };
+  window.ClinicSchedule = { entries, closuresOn, workHours,slots };
 }());

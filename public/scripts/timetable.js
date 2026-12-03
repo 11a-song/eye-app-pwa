@@ -9,8 +9,8 @@ function scheduleMarker(doctor,kind,label,description){
 function calendarWorkMarker(entry,date,showTime){
   const doctor=scheduleData.doctors.find(row=>row.id===entry.doctorId),hours=window.ClinicSchedule.workHours(entry,date,scheduleData.clinicHours);
   const five=hours.hours.endsWith('17:00');
-  const kind=entry.period==='morning'?'am':entry.period==='afternoon'?'pm':'full';
-  const label=entry.period==='afternoon'?'오후':hours.label==='오전'?'오전':five?'~5시':'~7시';
+  const kind=hours.label==='오전'?'am':hours.label==='오후'?'pm':'full';
+  const label=hours.label==='수술'?'수술':hours.label==='오후'?'오후':hours.label==='오전'?'오전':five?'~5시':'~7시';
   return scheduleMarker(doctor,kind,showTime?label:'',`${doctor?.name||'원장'} · ${label}`);
 }
 function renderWeeklyTimetables(){
@@ -21,11 +21,12 @@ function renderWeeklyTimetables(){
   root.innerHTML=`<div class="timetable-header"><h2 class="timetable-heading">정기일정표</h2>${scheduleDoctor&&doctors.length===1?'<button type="button" class="timetable-show-all" data-schedule-doctor="">전체보기</button>':''}</div>`+doctors.map(doctor=>{
     const rules=doctor.weeklySchedules||[],name=doctor.name.replace(/\s*원장\s*$/,'').trim(),photo=safeContentUrl(doctor.photoUrl)||'assets/doctor-placeholder.svg';
     const row=period=>`<tr><th scope="row"><span>${period==='am'?'오전':'오후'}</span></th>${days.map((weekday,index)=>{
-      const rule=rules.find(item=>Number(item.weekday)===weekday),works=rule&&(period==='am'?rule.period!=='afternoon':rule.period!=='morning');
+      const rule=rules.find(item=>Number(item.weekday)===weekday),slot=rule?window.ClinicSchedule.slots(rule)[period]:null,works=rule&&slot!=='none';
+      if(rule&&(rule.period==='none'||(rule.am_period!=null&&rule.pm_period!=null&&slot==='none')))return '<td aria-label="일정 없음"></td>';
       const end=String(rule?.end_time||(weekday===6?'17:00':'19:00')).slice(0,5);
       const detail=period==='am'?'오전':end==='17:00'?'오후 5시까지':'오후';
       const description=`${name} ${names[index]}요일 ${detail} 진료`;
-      const content=!works?'<span class="timetable-no-work" aria-label="정기 진료 미등록">-</span>':period==='pm'&&rule.period==='full'&&end==='17:00'?`<span class="timetable-end-time" aria-label="${escapeHtml(description)}">~5시</span>`:scheduleMarker(doctor,'full','',description);
+      const content=!works?'<span class="timetable-no-work" aria-label="정기 진료 미등록">-</span>':slot==='surgery'?`<span class="timetable-surgery" aria-label="${escapeHtml(name+' '+names[index]+'요일 '+(period==='am'?'오전':'오후')+' 수술')}">수술</span>`:period==='pm'&&slot==='until_five'?`<span class="timetable-end-time" aria-label="${escapeHtml(description)}">~5시</span>`:scheduleMarker(doctor,'full','',description);
       return `<td>${content}</td>`;
     }).join('')}</tr>`;
     const saturday=rules.find(rule=>Number(rule.weekday)===6),weeks={first_third:'첫째·셋째',second_fourth:'둘째·넷째'}[saturday?.saturday_weeks];
