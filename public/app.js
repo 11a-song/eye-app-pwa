@@ -15,7 +15,6 @@ let selectedDate=new Date(calendarMonth),scheduleData={doctors:[],schedules:[],c
 let scheduleState='idle',scheduleDoctor=null,scheduleLoadedAt=0,scheduleRequest,scheduleGeneration=0,hasSelectedDay=false;
 $('#main').innerHTML=(window.ClinicEyeTips?.render()||'')+schedule();
 window.ClinicEyeTips?.show();
-$('#shared-admin').href=window.scheduleProject.sharedAdminUrl;
 let sheetGesture=null,ignoreSheetClickUntil=0;
 function resetSheetDrag(){const sheet=$('.schedule-bottom-sheet');sheet.dataset.dragging='false';sheet.style.removeProperty('--sheet-drag');}
 function setScheduleSheet(open){
@@ -32,17 +31,23 @@ function setScheduleSheet(open){
 async function refreshSchedules({rotateTip=false}={}){
   if(rotateTip)window.ClinicEyeTips?.show();
   await loadSchedules(true);
-  const message=$('#sync-status');
-  message.textContent=scheduleState==='ready'?`최근 확인 ${new Date().toLocaleTimeString('ko-KR')} · 관리자 변경은 최대 1분 안에 새로 확인합니다.`:'인터넷 연결을 확인해 주세요. 오래된 일정을 표시하지 않습니다.';
   return scheduleState==='ready';
 }
 document.addEventListener('click',event=>{
   if(Date.now()<ignoreSheetClickUntil&&event.target.closest('.schedule-bottom-sheet')){event.preventDefault();return;}
   const button=event.target.closest('button');if(!button)return;
-  if(button.hasAttribute('data-refresh')||button.hasAttribute('data-schedule-retry')){refreshSchedules({rotateTip:true});return;}
+  if(button.hasAttribute('data-schedule-retry')){refreshSchedules({rotateTip:true});return;}
   if(button.hasAttribute('data-sheet-close')){setScheduleSheet(false);$('[data-sheet-toggle]').focus({preventScroll:true});return;}
   if(button.hasAttribute('data-sheet-toggle')){setScheduleSheet($('.schedule-bottom-sheet').dataset.expanded!=='true');return;}
-  if(button.dataset.scheduleDoctor!==undefined){scheduleDoctor=scheduleDoctor===button.dataset.scheduleDoctor?null:button.dataset.scheduleDoctor;calendar();return;}
+  if(button.dataset.scheduleDoctor!==undefined){
+    hasSelectedDay=false;
+    sheetGesture=null;
+    setScheduleSheet(false);
+    $('#schedule-sheet-body').scrollTop=0;
+    scheduleDoctor=scheduleDoctor===button.dataset.scheduleDoctor?null:button.dataset.scheduleDoctor;
+    calendar();
+    return;
+  }
   if(button.dataset.month){calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+Number(button.dataset.month),1);selectedDate=new Date(calendarMonth);hasSelectedDay=false;setScheduleSheet(false);calendar();}
   if(button.dataset.day){selectedDate=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),Number(button.dataset.day));hasSelectedDay=true;calendar();$('#schedule-sheet-body').scrollTop=0;setScheduleSheet(true);}
 });

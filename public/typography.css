@@ -5,8 +5,8 @@
 .doctor-filter[aria-pressed=true]{font-size:16px}
 .schedule-calendar-card .calendar-key{font-size:13px}
 .schedule-calendar-card .calendar .weekday{font-size:14px}
-.schedule-calendar-card .calendar .day-number{font-size:22px}
-.calendar-outside{font-size:18px}
+.schedule-calendar-card .calendar .day-number{font-size:calc(22px - 2pt)}
+.calendar-outside{font-size:calc(18px - 2pt)}
 .schedule-calendar-card .calendar .today-label{font-size:10px}
 .schedule-calendar-card .calendar .closure-band{font-size:12px}
 .schedule-day-panel>.section-label{font-size:14px}

@@ -21,7 +21,7 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   assert.equal(queries.length,5);assert.ok(queries.every(query=>query.url.startsWith('https://issyhftzmzpudoeidoum.supabase.co/rest/v1/')));
   assert.ok(!node('#main').innerHTML.includes('eye-tip-banner'));assert.ok(node('#main').innerHTML.includes('id="pull-refresh"'),'pull refresh indicator remains available');
   assert.ok(queries.every(query=>query.options.cache==='no-store'&&!query.options.method),'shared DB is read-only, never cached');
-  assert.equal(node('#shared-admin').href,'https://jeileye.2025work11a.workers.dev/admin.html');
+  assert.doesNotMatch(read('index.html'),/schedule-footer|id="shared-admin"|id="sync-status"/,'page ends with clinic hours, without footer controls');
   vm.runInContext('calendarMonth=new Date(2030,5,1);selectedDate=new Date(2030,5,10);calendar()',context);
   assert.match(node('#schedule-detail').innerHTML,/테스트 &lt;원장&gt;/);assert.match(node('#schedule-detail').innerHTML,/오후 7:00/);
   assert.match(node('#schedule-hours').innerHTML,/오후 5:00/,'shared clinic hours reflected');
@@ -41,7 +41,12 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   assert.equal(node('#schedule-detail').innerHTML,allDoctorDetails,'doctor filter must not change bottom-sheet contents');
   click({scheduleDoctor:'2'});assert.match(node('#calendar').innerHTML,/dot-am/);assert.match(node('#calendar').innerHTML,/<span>오전<\/span>/);assert.equal(node('#schedule-detail').innerHTML,allDoctorDetails);assert.match(node('#doctor-timetables').innerHTML,/다른/);assert.ok(!node('#doctor-timetables').innerHTML.includes('테스트'));
   click({day:'10'});assert.match(node('#schedule-detail').innerHTML,/다른/);assert.match(node('#schedule-detail').innerHTML,/테스트/,'selecting a date with an active doctor filter still shows every doctor');
+  node('#schedule-sheet-body').scrollTop=120;
   click({scheduleDoctor:''});assert.equal((node('#calendar').innerHTML.match(/schedule-work-dot/g)||[]).length,8,'all shows each of two working doctors on the four Mondays');assert.ok(!node('#calendar').innerHTML.includes('<span>~7시</span>')&&!node('#calendar').innerHTML.includes('<span>오전</span>'),'all shows dots only');assert.match(node('#doctor-timetables').innerHTML,/테스트/);assert.match(node('#doctor-timetables').innerHTML,/다른/);
+  assert.equal(node('.schedule-bottom-sheet').dataset.expanded,'false','doctor filter closes the sheet');
+  assert.equal(vm.runInContext('hasSelectedDay',context),false,'doctor filter resets sheet date selection');
+  assert.equal(node('#sheet-prompt').hidden,false);assert.equal(node('#selected-label').hidden,true);
+  assert.equal(node('[data-sheet-toggle]').disabled,true);assert.equal(node('#schedule-sheet-body').scrollTop,0);
   click({scheduleDoctor:''});assert.ok(!node('#calendar').innerHTML.includes('schedule-work-dot'));assert.equal(node('#doctor-timetables').hidden,true,'second all click clears the calendar markers and weekly charts');
   click({scheduleDoctor:'1'});click({scheduleDoctor:'1'});assert.ok(!node('#calendar').innerHTML.includes('schedule-work-dot'));assert.equal(node('#doctor-timetables').hidden,true,'second doctor click clears markers and chart');
   assert.match(vm.runInContext("calendarWorkMarker({doctorId:'1',period:'full',endTime:'17:00'},'2030-06-10',true)",context),/dot-full/,'calendar full-day 5pm is still a filled dot');

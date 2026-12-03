@@ -18,7 +18,7 @@ function renderWeeklyTimetables(){
   if(scheduleDoctor===null||scheduleState!=='ready'){root.innerHTML='';root.hidden=true;return;}
   const doctors=orderedScheduleDoctors().filter(doctor=>scheduleDoctor===''||doctor.id===scheduleDoctor),days=[1,2,3,4,5,6],names=['월','화','수','목','금','토'];
   root.hidden=false;
-  root.innerHTML=doctors.map(doctor=>{
+  root.innerHTML='<h2 class="timetable-heading">정기일정표</h2>'+doctors.map(doctor=>{
     const rules=doctor.weeklySchedules||[],name=doctor.name.replace(/\s*원장\s*$/,'').trim(),photo=safeContentUrl(doctor.photoUrl)||'assets/doctor-placeholder.svg';
     const row=period=>`<tr><th scope="row"><span>${period==='am'?'오전':'오후'}</span></th>${days.map((weekday,index)=>{
       const rule=rules.find(item=>Number(item.weekday)===weekday),works=rule&&(period==='am'?rule.period!=='afternoon':rule.period!=='morning');
@@ -30,5 +30,5 @@ function renderWeeklyTimetables(){
     }).join('')}</tr>`;
     const saturday=rules.find(rule=>Number(rule.weekday)===6),weeks={first_third:'첫째·셋째',second_fourth:'둘째·넷째'}[saturday?.saturday_weeks];
     return `<article class="doctor-timetable" style="--doctor-color:${doctorColor(doctor)}"><div class="timetable-doctor"><img src="${escapeHtml(photo)}" alt="" loading="lazy"><div><small>안과전문의</small><h3>${escapeHtml(name)}</h3></div></div><div class="timetable-scroll" tabindex="0" role="region" aria-label="${escapeHtml(name)} 원장 정기 진료시간표"><table><caption class="timetable-sr-only">${escapeHtml(name)} 원장 정기 진료시간표</caption><thead><tr><th scope="col"><span class="timetable-sr-only">진료 구분</span></th>${names.map(day=>`<th scope="col">${day}</th>`).join('')}</tr></thead><tbody>${row('am')}${row('pm')}</tbody></table>${weeks?`<p class="timetable-weeks">토요일은 ${weeks} 주 진료</p>`:''}</div></article>`;
-  }).join('')+'<p class="timetable-notice">정기 진료시간표입니다. 휴진 및 날짜별 변경 일정은 달력에서 확인해 주세요.</p>';
+  }).join('');
 }
