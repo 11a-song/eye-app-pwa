@@ -7,9 +7,10 @@ function scheduleMarker(doctor,kind,label,description){
   return `<span class="calendar-work-label" style="--doctor-color:${doctorColor(doctor)}" role="img" aria-label="${escapeHtml(description)}" title="${escapeHtml(description)}"><i class="schedule-work-dot dot-${kind}" aria-hidden="true"></i>${label?`<span>${escapeHtml(label)}</span>`:''}</span>`;
 }
 function calendarWorkMarker(entry,date,showTime){
-  if(window.ClinicSchedule.bothSurgery(entry)){
+  if(!window.ClinicSchedule.hasClinic(entry)&&window.ClinicSchedule.hasSurgery(entry)){
     const doctor=scheduleData.doctors.find(row=>row.id===entry.doctorId),name=(doctor?.name||'원장').replace(/\s*원장\s*$/,'').trim();
-    return scheduleMarker(doctor,'surgery',showTime?'수술':`(수술)${name}`,`${name} 오전·오후 수술`);
+    const slots=window.ClinicSchedule.slots(entry),period=slots.am==='surgery'?(slots.pm==='surgery'?'오전·오후':'오전'):'오후';
+    return scheduleMarker(doctor,'surgery',showTime?'수술':`(수술)${name}`,`${name} ${period} 수술`);
   }
   if(!window.ClinicSchedule.hasClinic(entry))return '';
   const doctor=scheduleData.doctors.find(row=>row.id===entry.doctorId),hours=window.ClinicSchedule.workHours(entry,date,scheduleData.clinicHours);
@@ -30,7 +31,7 @@ function renderWeeklyTimetables(){
     const rules=doctor.weeklySchedules||[],name=doctor.name.replace(/\s*원장\s*$/,'').trim(),photo=safeContentUrl(doctor.photoUrl)||'assets/doctor-placeholder.svg';
     const row=period=>`<tr><th scope="row"><span>${period==='am'?'오전':'오후'}</span></th>${days.map((weekday,index)=>{
       const rule=rules.find(item=>Number(item.weekday)===weekday),slot=rule?window.ClinicSchedule.slots(rule)[period]:null,works=rule&&slot!=='none';
-      if(rule&&(rule.period==='none'||(rule.am_period!=null&&rule.pm_period!=null&&slot==='none')))return '<td aria-label="일정 없음"></td>';
+      if(rule&&(rule.period==='none'||(rule.am_period!=null&&rule.pm_period!=null&&slot==='none')))return '<td aria-label="일정 없음"><span class="timetable-no-work">-</span></td>';
       const end=String(rule?.end_time||(weekday===6?'17:00':'19:00')).slice(0,5);
       const detail=period==='am'?'오전':end==='17:00'?'오후 5시까지':'오후';
       const description=`${name} ${names[index]}요일 ${detail} 진료`;

@@ -98,6 +98,13 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   const afternoonRows=node('#doctor-timetables').innerHTML.match(/<tbody>([\s\S]*?)<\/tbody>/)[1].split('</tr>');
   assert.ok(!afternoonRows[0].includes('schedule-work-dot'));assert.match(afternoonRows[0],/class="timetable-no-work"[^>]*>-<\/span>/);assert.match(afternoonRows[1],/dot-full/);assert.ok(!afternoonRows[1].includes('timetable-end-time'),'explicit afternoon shows a full dot, including when ending at five');
   savedRule.period='full';
+  for(const [am,pm,hours] of [['surgery','none','08:30 ~ 13:00'],['none','surgery','14:00 ~ 19:00']]){
+    savedRule.am_period=am;savedRule.pm_period=pm;vm.runInContext('calendar()',context);
+    const entry=vm.runInContext("selectedSchedule('2030-06-10','1',true).entries[0]",context);
+    assert.ok(entry,'single-period surgery is included in date details and calendar');
+    assert.equal(context.window.ClinicSchedule.workHours(entry,'2030-06-10').hours,hours);
+    assert.match(vm.runInContext("calendarWorkMarker(selectedSchedule('2030-06-10','1',true).entries[0],'2030-06-10',true)",context),/dot-surgery[^]*<span>수술<\/span>/);
+  }
   savedRule.am_period='surgery';savedRule.pm_period='surgery';vm.runInContext('calendar()',context);
   assert.equal((node('#doctor-timetables').innerHTML.match(/class="timetable-surgery"/g)||[]).length,2,'both half-day timetable cells show surgery');
   assert.match(vm.runInContext("calendarWorkMarker({doctorId:'1',period:'surgery',amPeriod:'surgery',pmPeriod:'surgery'},'2030-06-10',false)",context),/class="schedule-work-dot dot-surgery" aria-hidden="true"><\/i><span>\(수술\)[^<]+<\/span>/,'all doctors view shows surgery text followed by the doctor name');

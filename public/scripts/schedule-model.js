@@ -24,13 +24,14 @@
     return weekly.concat(specific).filter(row => (!doctorId || row.doctorId === doctorId) && activeOn(data.doctors.find(doctor=>doctor.id===row.doctorId),date) && !closuresOn(data, date, row.doctorId).length);
   }
   function entries(data,date,doctorId=''){return resolvedEntries(data,date,doctorId).filter(hasClinic);}
-  function calendarEntries(data,date,doctorId=''){return resolvedEntries(data,date,doctorId).filter(row=>hasClinic(row)||bothSurgery(row));}
+  function calendarEntries(data,date,doctorId=''){return resolvedEntries(data,date,doctorId).filter(row=>hasClinic(row)||hasSurgery(row));}
   function slots(entry){
     const mode=entry.period||'full',short=mode==='until_five'||(mode==='full'&&String(entry.endTime||entry.end_time||'').slice(0,5)==='17:00');
     return {am:entry.amPeriod??entry.am_period??(mode==='none'||mode==='afternoon'?'none':mode==='surgery'?'surgery':'full'),pm:entry.pmPeriod??entry.pm_period??(mode==='none'||mode==='morning'?'none':mode==='surgery'?'surgery':short?'until_five':'full')};
   }
   function hasClinic(entry){const s=slots(entry);return [s.am,s.pm].some(value=>value==='full'||value==='until_five');}
   function bothSurgery(entry){const s=slots(entry);return s.am==='surgery'&&s.pm==='surgery';}
+  function hasSurgery(entry){const s=slots(entry);return s.am==='surgery'||s.pm==='surgery';}
   function workHours(entry, date, clinicHours=[]) {
     if(entry.amPeriod!=null||entry.pmPeriod!=null){
       const s=slots(entry),clinic=value=>value==='full'||value==='until_five',am=clinic(s.am),pm=clinic(s.pm),saturday=new Date(date+'T12:00:00').getDay()===6;
@@ -58,5 +59,5 @@
     }
     return { label: morning ? '오전' : '종일', hours: morning ? '08:30 ~ 13:00' : end.slice(0, 5) === '17:00' ? '08:30 ~ 17:00' : '08:30 ~ 19:00' };
   }
-  window.ClinicSchedule = { entries,calendarEntries, closuresOn, workHours,slots,hasClinic,bothSurgery,startDate,activeOn };
+  window.ClinicSchedule = { entries,calendarEntries, closuresOn, workHours,slots,hasClinic,bothSurgery,hasSurgery,startDate,activeOn };
 }());

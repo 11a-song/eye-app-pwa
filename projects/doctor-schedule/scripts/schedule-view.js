@@ -129,7 +129,7 @@ function calendar() {
     const isToday = todayKey(date) === todayKey(new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'})));
     const key = scheduleDateKey(date);
     const state = scheduleState==='ready' ? selectedSchedule(key,scheduleDoctor,true) : {entries:[],closures:[]};
-    const clinicCount=state.entries.filter(window.ClinicSchedule.hasClinic).length,surgeryCount=state.entries.filter(window.ClinicSchedule.bothSurgery).length;
+    const clinicCount=state.entries.filter(window.ClinicSchedule.hasClinic).length,surgeryCount=state.entries.filter(row=>!window.ClinicSchedule.hasClinic(row)&&window.ClinicSchedule.hasSurgery(row)).length;
     const work=scheduleDoctor!==null?state.entries.map(entry=>calendarWorkMarker(entry,key,scheduleDoctor!=='')).join(''):'';
     const holiday = window.holidayData?.dates?.[key];
     cells += `<button data-day="${day}" class="${date.getDay()===0 || holiday?'sun':date.getDay()===6?'sat':''} ${selected?'selected':''} ${isToday?'today':''}" ${isToday?'aria-current="date"':''} aria-label="${year}년 ${month+1}월 ${day}일${holiday?' '+escapeHtml(holiday):''}${clinicCount?' 진료 '+clinicCount+'명':''}${surgeryCount?' 수술 '+surgeryCount+'명':''}${state.closures.length?' 휴진 '+state.closures.length+'명':''}" aria-pressed="${selected}">${isToday?'<small class="today-label">오늘</small>':''}<span class="day-number">${day}</span>${holiday?`<small class="calendar-holiday-name">${escapeHtml(holiday)}</small>`:''}</button>`;
