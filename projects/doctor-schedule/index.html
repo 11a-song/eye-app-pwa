@@ -37,10 +37,14 @@
     <header class="schedule-brand-header" aria-label="연세제일안과 진료일정">
       <img src="assets/logo.svg" alt="연세제일안과" width="160" height="36">
       <nav class="schedule-header-actions" aria-label="예약 및 문의">
-        <a href="https://m.booking.naver.com/booking/13/bizes/1336750?theme=place&amp;lang=ko&amp;area=pll" target="_blank" rel="noopener noreferrer">예약</a>
+        <button type="button" popovertarget="clinic-booking">예약</button>
         <button type="button" popovertarget="clinic-contact">문의</button>
       </nav>
     </header>
+    <div id="clinic-booking" class="clinic-contact-popover" popover>
+      <div class="clinic-contact-heading"><h2>예약하기</h2><button type="button" popovertarget="clinic-booking" popovertargetaction="hide" aria-label="예약 안내 닫기">×</button></div>
+      <a class="clinic-contact-button contact-naver" href="https://m.booking.naver.com/booking/13/bizes/1336750?theme=place&amp;lang=ko&amp;area=pll" target="_blank" rel="noopener noreferrer"><span class="contact-channel-icon contact-naver-icon" aria-hidden="true">N</span><span class="contact-button-copy"><strong>네이버 예약</strong><small>새 페이지에서 예약하기</small></span><span class="contact-button-arrow" aria-hidden="true">↗</span></a>
+    </div>
     <div id="clinic-contact" class="clinic-contact-popover" popover>
       <div class="clinic-contact-heading"><h2>문의하기</h2><button type="button" popovertarget="clinic-contact" popovertargetaction="hide" aria-label="문의 닫기">×</button></div>
       <a class="clinic-contact-button contact-phone" href="tel:0647272700"><span class="contact-channel-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 3 4 4-2 3a16 16 0 0 0 6 6l3-2 4 4-2 3C10 22 2 14 3 5Z"/></svg></span><span class="contact-button-copy"><strong>전화 문의</strong><small>064-727-2700</small></span><span class="contact-button-arrow" aria-hidden="true">↗</span></a>

@@ -33,6 +33,9 @@
 .schedule-inline-status[data-state=saved]{color:#227344}
 .schedule-inline-status[data-state=error]{color:#bf3346}
 .schedule-not-applicable{color:#a1a8b4}
+.schedule-closures-pagination{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:18px}
+.schedule-closures-pagination>span{font-size:13px;color:#657184}
+.schedule-closures-pagination .button:disabled{opacity:.4;cursor:default}
 .schedule-order-cell{white-space:nowrap}
 .schedule-order-number{display:inline-block;min-width:20px;margin-right:8px;font-weight:700}
 .schedule-order-cell .schedule-order-button{min-width:34px;padding:5px 8px;margin-right:4px;font-size:18px}

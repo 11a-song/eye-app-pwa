@@ -3,11 +3,22 @@
 .schedule-work-dot.dot-pm{background:linear-gradient(to bottom,transparent 50%,var(--doctor-color) 50%)}
 .calendar-work-label{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:10px;white-space:nowrap;line-height:1.5;color:var(--text)}
 .all-doctor-dots .schedule-work-dot{width:6px;height:6px}
-.schedule-calendar-card .calendar .calendar-day-caption.all-doctor-dots{flex-direction:row;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:3px;padding-inline:2px}
+.schedule-calendar-card .calendar .calendar-day-caption.all-doctor-dots{flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:3px;padding-inline:1px}
+.all-doctor-dots .calendar-work-label{display:flex;justify-content:flex-start;width:max-content;max-width:100%;font-size:9px;gap:2px}
+.all-doctor-dots .calendar-work-label>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .schedule-calendar-card .calendar .calendar-week>button[data-day]:not(.closure-band){min-height:54px;padding-bottom:10px}
 .schedule-calendar-card .calendar-outside{min-height:54px}
 .schedule-calendar-card .calendar-week:has(.calendar-holiday-name)>button[data-day]:not(.closure-band),.schedule-calendar-card .calendar-week:has(.calendar-holiday-name)>.calendar-outside{min-height:68px}
 .schedule-calendar-card .calendar .closure-band{position:relative;z-index:3;margin-top:0}
+.schedule-calendar-card .calendar .closure-band[class]{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:3px;width:calc(100% + 12px);max-width:none;margin-inline:-6px;padding:2px 0;height:25px;min-height:25px;border:0;border-radius:0;background:transparent;overflow:visible;font-size:10px;line-height:1.4}
+.closure-badge{display:grid;place-items:center;flex:0 0 16px;width:16px;height:16px;border-radius:50%;background:#e84e63;color:#fff;font-size:9px;font-weight:700;line-height:1}
+.closure-pill{display:flex;align-items:center;justify-content:center;gap:2px;flex:1;min-width:0;padding:2px 4px;border:1px solid #f8dce1;border-radius:999px;background:#fff0f3;color:var(--text);font-size:10px;font-weight:500;line-height:1.4;text-align:center;white-space:nowrap;overflow:hidden}
+.closure-pill-text{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left;color:var(--text)}
+@media(max-width:360px){.closure-pill{font-size:9px;padding-inline:4px}}
+.schedule-calendar-card .calendar[data-doctor-view=single] .calendar-week:has(.closure-band):not(:has(.calendar-holiday-name))>button[data-day]:not(.closure-band){min-height:46px;padding-bottom:2px}
+.schedule-calendar-card .calendar[data-doctor-view=single] .calendar-week:has(.closure-band):not(:has(.calendar-holiday-name))>.calendar-outside{min-height:46px}
+.schedule-calendar-card .calendar[data-doctor-view=single] .closure-band[class]{height:22px;min-height:22px;padding-block:0}
+.schedule-calendar-card .calendar[data-doctor-view=single] .calendar-work-cell{padding-top:2px}
 .schedule-calendar-card .calendar .calendar-holiday-name{font-size:8px;padding:1px 3px;line-height:1.1;max-width:100%;z-index:4}
 .doctor-timetables{margin-top:22px}
 .timetable-heading{margin:0 0 8px;text-align:left;font-size:20px;line-height:1.5;font-weight:700;color:var(--text)}

@@ -47,6 +47,19 @@ const escaped=new Node();view.render(escaped,{data:{...data,doctors:[{id:1,name:
 assert.equal(tags(escaped,'img').length,0,'untrusted name is text, not markup');
 assert.match(text(escaped),/<img src=x/);
 
+const closurePages={},pagedRoot=new Node(),manyClosures=Array.from({length:23},(_,index)=>({id:100+index,doctor_id:1,start_date:`2026-12-${String(index+1).padStart(2,'0')}`,end_date:`2026-12-${String(index+1).padStart(2,'0')}`}));
+const pagedOptions={data:{...data,closures:manyClosures},errors:{},queries:{},pages:closurePages,definitions,safeUrl,canEdit:true,onEdit:(key,row)=>edits.push([key,row])};
+view.render(pagedRoot,pagedOptions);
+const pagedCard=descendants(pagedRoot).find(node=>node.dataset.scheduleSection==='closures');
+const closureRows=()=>tags(tags(pagedCard,'tbody')[0],'tr');
+assert.equal(closureRows().length,10);assert.match(text(closureRows()[0]),/2026-12-23/,'latest closure start date is first');
+tags(pagedCard,'button').find(node=>node.textContent==='다음').onclick();assert.equal(closurePages.closures,1);assert.equal(closureRows().length,10);assert.match(text(closureRows()[0]),/2026-12-13/);
+tags(pagedCard,'button').find(node=>node.textContent==='다음').onclick();assert.equal(closureRows().length,3);assert.equal(tags(pagedCard,'button').find(node=>node.textContent==='다음').disabled,true);
+tags(closureRows()[0],'button')[0].onclick();assert.equal(edits.at(-1)[1].start_date,'2026-12-03','paged edit targets the displayed record');
+const closureSearch=tags(pagedCard,'input')[0];closureSearch.value='2026-12-02';closureSearch.events.input();assert.equal(closurePages.closures,0);assert.equal(closureRows().length,1,'search includes all pages and resets to first');
+closureSearch.value='';closureSearch.events.input();assert.equal(closureRows().length,10);
+closurePages.closures=2;const smallerRoot=new Node();view.render(smallerRoot,{...pagedOptions,data:{...data,closures:manyClosures.slice(0,4)}});assert.equal(closurePages.closures,0,'page clamps after deletion shrinks the list');
+
 // Exercise the real admin controller with an in-memory client; no network or DB writes.
 let authChange,readError=null,saveError=null,reorderError=null,saved=[],removed=[],reordered=[],role='admin';
 const client={auth:{getSession:async()=>({data:{session:{}}}),onAuthStateChange(fn){authChange=fn;}},from(table){return {select(){return this;},order(){return this;},async range(){if(table===readError)return {error:Error('query failed')};const key=Object.keys(definitions).find(key=>definitions[key].table===table);return {data:data[key]||[]};}};}};

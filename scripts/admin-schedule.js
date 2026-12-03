@@ -18,6 +18,7 @@
   }
   function render(root,options){
     const {data,errors,queries,canEdit,definitions,safeUrl,onEdit,onSave,onReorder}=options,doctors=window.ClinicAdminModel.orderDoctors(data.doctors||[]);
+    const pages=options.pages||{};
     const stack=make('div',undefined,'schedule-management');
     for(const key of keys){
       const def=definitions[key],card=make('article',undefined,'schedule-admin-card'),heading=make('div',undefined,'schedule-card-heading');
@@ -36,8 +37,14 @@
         if(errors[key]){const error=make('p',errors[key],'error');error.setAttribute('role','alert');contents.append(error);return;}
         if(key!=='doctors'&&errors.doctors)contents.append(make('p','원장 정보를 불러오지 못해 일정 편집이 제한됩니다. 새로고침해 주세요.','error'));
         const terms=search.value.normalize('NFC').toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
-        const rows=(key==='doctors'?doctors:(data[key]||[])).filter(row=>{const text=def.fields.map(field=>valueLabel(key,field,row,doctors)).join(' ').normalize('NFC').toLocaleLowerCase();return terms.every(term=>text.includes(term));});
+        let rows=(key==='doctors'?doctors:(data[key]||[])).filter(row=>{const text=def.fields.map(field=>valueLabel(key,field,row,doctors)).join(' ').normalize('NFC').toLocaleLowerCase();return terms.every(term=>text.includes(term));});
         if(!rows.length){contents.append(make('p',terms.length?'검색 결과가 없습니다.':'등록된 항목이 없습니다.','schedule-empty'));return;}
+        const total=rows.length,pageCount=Math.ceil(total/10);
+        if(key==='closures'){
+          rows.sort((a,b)=>String(b.start_date||'').localeCompare(String(a.start_date||''))||Number(b.id)-Number(a.id));
+          pages.closures=Math.max(0,Math.min(pages.closures||0,pageCount-1));
+          rows=rows.slice(pages.closures*10,pages.closures*10+10);
+        }
         if(key==='weekly'){
           contents.append(make('p','진료 구분과 격주 여부를 변경하면 바로 저장됩니다. 삭제 등 상세 수정은 편집을 눌러 주세요.','schedule-inline-hint'));
           const groups=new Map();
@@ -124,8 +131,16 @@
           const actions=make('td');actions.append(editButton(row,key==='doctors'?row.name:valueLabel(key,{key:'doctor_id',type:'doctor'},row,doctors)));tr.append(actions);body.append(tr);
         }
         table.append(body);scroll.append(table);contents.append(scroll);
+        if(key==='closures'){
+          const pager=make('nav',undefined,'schedule-closures-pagination');pager.setAttribute('aria-label','휴진 목록 페이지');
+          const previous=make('button','이전','button'),next=make('button','다음','button');previous.type=next.type='button';
+          previous.disabled=pages.closures===0;next.disabled=pages.closures===pageCount-1;
+          previous.onclick=()=>{pages.closures--;draw();};next.onclick=()=>{pages.closures++;draw();};
+          const status=make('span',`${pages.closures+1} / ${pageCount} · 총 ${total}개`);status.setAttribute('role','status');
+          pager.append(previous,status,next);contents.append(pager);
+        }
       }
-      search.addEventListener('input',()=>{queries[key]=search.value;draw();});draw();stack.append(card);
+      search.addEventListener('input',()=>{queries[key]=search.value;if(key==='closures')pages.closures=0;draw();});draw();stack.append(card);
     }
     root.append(stack);
   }

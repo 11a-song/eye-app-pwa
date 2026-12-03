@@ -5,7 +5,7 @@
   const config=window.clinicBackend||{};
   let client,verified=false,authVersion=0,working=false,loading=false,current='schedule',rows=[],doctors=[],page=0,loadVersion=0,editing=null,editingKey=null,dirty=false;
   const scheduleKeys=['doctors','weekly','dates','closures'];
-  let scheduleData={},scheduleErrors={},scheduleQueries={};
+  let scheduleData={},scheduleErrors={},scheduleQueries={},schedulePages={};
   const state=$('#auth-status'),editor=$('#editor'),form=$('#editor-form'),fields=$('#editor-fields');
   const configured=()=>config.adminEnabled===true&&/^https:\/\/[a-z0-9]+\.supabase\.co\/?$/.test(config.url||'')&&/^sb_publishable_/.test(config.publishableKey||'');
   function errorText(error){
@@ -104,7 +104,7 @@
     if(loading){root.append(el('p','목록을 불러오는 중입니다.','empty-state'));return;}
     if(failed)return;
     if(current==='schedule'){
-      window.ClinicAdminSchedule.render(root,{data:scheduleData,errors:scheduleErrors,queries:scheduleQueries,canEdit:verified&&!working,definitions,safeUrl,onEdit:(key,row)=>openEditor(row,key),onSave:saveScheduleInline,onReorder:reorderScheduleDoctors});
+      window.ClinicAdminSchedule.render(root,{data:scheduleData,errors:scheduleErrors,queries:scheduleQueries,pages:schedulePages,canEdit:verified&&!working,definitions,safeUrl,onEdit:(key,row)=>openEditor(row,key),onSave:saveScheduleInline,onReorder:reorderScheduleDoctors});
       return;
     }
     const query=$('#search').value.trim().toLocaleLowerCase();

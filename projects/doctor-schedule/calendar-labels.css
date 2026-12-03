@@ -19,6 +19,7 @@
 .schedule-calendar-card{padding-top:0}
 .schedule-calendar-top{margin-inline:-24px;padding:40px 24px 24px;border-radius:28px 28px 0 0;background:linear-gradient(180deg,#2b55ed 0%,#fff 100%)}
 .schedule-calendar-top .calendar-doctor-filters{margin-bottom:0}
+.schedule-calendar-notice{text-align:center}
 .schedule-calendar-top .calendar-head strong{color:#fff}
 .schedule-calendar-top .calendar-head .icon-button{background:transparent;border-color:#ffffffa6;color:#fff}
 .schedule-calendar-top .calendar-head .icon-button:disabled{opacity:.3;cursor:default}

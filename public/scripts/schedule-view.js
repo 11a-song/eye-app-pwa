@@ -134,13 +134,16 @@ function calendar() {
       let lane=lanes.findIndex(list=>list.every(row=>row.end<part.start||row.start>part.end));
       if(lane<0){lane=lanes.length;lanes.push([]);}lanes[lane].push(part);
       const closure=segment.closure,doctor=scheduleData.doctors.find(row=>row.id===closure.doctorId);
-      const label=`(휴)${doctor?.name||closure.doctorName} ${Number(closure.startDate.slice(5,7))}.${Number(closure.startDate.slice(8))}~${closure.startDate.slice(0,7)===closure.endDate.slice(0,7)?'':Number(closure.endDate.slice(5,7))+'.'}${Number(closure.endDate.slice(8))}`;
+      const name=(doctor?.name||closure.doctorName||'원장').replace(/\s*원장\s*$/,'').trim();
+      const range=`${Number(closure.startDate.slice(5,7))}.${Number(closure.startDate.slice(8))}~${closure.startDate.slice(0,7)===closure.endDate.slice(0,7)?'':Number(closure.endDate.slice(5,7))+'.'}${Number(closure.endDate.slice(8))}`;
+      const label=closure.startDate===closure.endDate?name:`${name} ${range}`;
       const description=`${doctor?.name||closure.doctorName} 휴진 ${closure.startDate} ~ ${closure.endDate}`;
-      bands+=`<button class="closure-band ${part.from===Number(closure.startDate.slice(8))?'band-start':''} ${part.to===Number(closure.endDate.slice(8))?'band-end':''}" style="grid-column:${part.start}/${part.end+1};grid-row:${lane+2}" data-day="${part.from}" aria-label="${escapeHtml(description)}" title="${escapeHtml(description)}">${segment.longest===part?escapeHtml(label):'&nbsp;'}</button>`;
+      bands+=`<button class="closure-band ${part.from===Number(closure.startDate.slice(8))?'band-start':''} ${part.to===Number(closure.endDate.slice(8))?'band-end':''}" style="grid-column:${part.start}/${part.end+1};grid-row:${lane+2}" data-day="${part.from}" aria-label="${escapeHtml(description)}" title="${escapeHtml(description)}"><span class="closure-pill"><span class="closure-badge" aria-hidden="true">휴</span><span class="closure-pill-text">${escapeHtml(segment.longest===part?label:name)}</span></span></button>`;
     }
     html+=`<div class="calendar-week" style="--calendar-work-row:${lanes.length+2}">${cells}${bands}${workCells}</div>`;
   }
   $('#calendar').innerHTML = html;
+  $('#calendar').dataset.doctorView=scheduleDoctor?'single':scheduleDoctor===''?'all':'default';
   $('#selected-label').textContent = new Intl.DateTimeFormat(language === 'ko' ? 'ko-KR' : language === 'zh' ? 'zh-CN' : 'en-US',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(selectedDate);
   renderScheduleDetail();
 }

@@ -14,9 +14,9 @@
 .schedule-view .schedule-bottom-sheet{transform:translate(-50%,var(--sheet-drag,0px));transition:transform .2s ease}
 .schedule-view .schedule-bottom-sheet[data-dragging=true]{transition:none}
 .schedule-sheet-body{min-height:0;max-height:0;overflow:hidden;visibility:hidden;padding:0 20px;transition:max-height .28s ease,padding-bottom .28s ease;overscroll-behavior-y:contain;scrollbar-width:thin}
-.schedule-bottom-sheet[data-expanded=true] .schedule-sheet-body{max-height:45dvh;overflow-y:auto;visibility:visible;padding-bottom:20px}
+.schedule-bottom-sheet[data-expanded=true] .schedule-sheet-body{max-height:calc(100dvh - 106px - env(safe-area-inset-bottom));overflow-y:auto;visibility:visible;padding-bottom:16px}
 .schedule-sheet-body .schedule-entry:last-child{margin-bottom:0}
-.schedule-view .schedule-bottom-sheet .schedule-entry{position:relative;background:transparent;color:var(--text);border:0;border-radius:0;padding:24px 0 24px 72px;margin:0;min-height:112px}
+.schedule-view .schedule-bottom-sheet .schedule-entry{position:relative;background:transparent;color:var(--text);border:0;border-radius:0;padding:14px 0 14px 72px;margin:0;min-height:88px}
 .schedule-view .schedule-bottom-sheet .schedule-entry+.schedule-entry{border-top:1px solid #dde4ed;margin-top:0}
 .schedule-bottom-sheet .schedule-portrait{position:absolute;left:0;top:50%;transform:translateY(-50%);width:56px;height:56px;margin:0;border:2px solid #dde4ed;background:#fff}
 .schedule-view .schedule-bottom-sheet .schedule-doctor{gap:6px;color:var(--text)}
@@ -27,7 +27,7 @@
 .schedule-view .schedule-bottom-sheet .schedule-time strong{font-weight:400}
 .schedule-view .schedule-bottom-sheet .period-tag{font-size:11px}
 .schedule-view .schedule-bottom-sheet .schedule-time,.schedule-view .schedule-bottom-sheet .schedule-time strong,.schedule-view .schedule-bottom-sheet .schedule-entry .schedule-time>span,.schedule-view .schedule-bottom-sheet .schedule-entry .doctor-title{color:var(--text)}
-.schedule-view .schedule-bottom-sheet .period-tag{background:transparent;border-color:#aab7cafb3;color:var(--text)}
+.schedule-view .schedule-bottom-sheet .period-tag{background:transparent;border-color:#aab7ca;color:var(--text)}
 .schedule-view .schedule-bottom-sheet .schedule-time{margin-top:4px;line-height:1.5}
 .schedule-bottom-sheet .empty,.schedule-bottom-sheet .empty p,.schedule-bottom-sheet .empty svg{color:var(--text)}
 .schedule-bottom-sheet .empty h2{color:var(--text)}
@@ -54,6 +54,9 @@
 .clinic-contact-button{display:flex;align-items:center;gap:12px;min-height:84px;margin-top:12px;padding:16px;border:1px solid transparent;border-radius:16px;transition:transform .15s ease,filter .15s ease;box-shadow:0 4px 10px #142e5410}
 .clinic-contact-button.contact-phone{background:#2b55ed;color:#fff}
 .clinic-contact-button.contact-kakao{background:#fee500;color:var(--text);border-color:#ead200}
+.clinic-contact-button.contact-naver{background:#03a94d;color:#fff}
+.contact-naver-icon{font-size:26px;font-weight:900}
+.clinic-booking-description{margin:0 0 16px;color:#68778d;font-size:14px;line-height:1.7}
 .contact-channel-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:#ffffff26}
 .contact-kakao .contact-channel-icon{background:#30261b12}
 .contact-channel-icon svg{width:25px;height:25px;stroke-width:1.8}

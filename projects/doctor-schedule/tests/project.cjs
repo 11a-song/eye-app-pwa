@@ -44,7 +44,7 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   click({scheduleDoctor:'2'});assert.match(node('#calendar').innerHTML,/dot-am/);assert.match(node('#calendar').innerHTML,/<span>오전<\/span>/);assert.equal(node('#schedule-detail').innerHTML,allDoctorDetails);assert.match(node('#doctor-timetables').innerHTML,/다른/);assert.ok(!node('#doctor-timetables').innerHTML.includes('테스트'));
   click({day:'10'});assert.match(node('#schedule-detail').innerHTML,/다른/);assert.match(node('#schedule-detail').innerHTML,/테스트/,'selecting a date with an active doctor filter still shows every doctor');
   node('#schedule-sheet-body').scrollTop=120;
-  click({scheduleDoctor:''});assert.equal((node('#calendar').innerHTML.match(/schedule-work-dot/g)||[]).length,8,'all shows each of two working doctors on the four Mondays');assert.ok(!node('#calendar').innerHTML.includes('<span>~7시</span>')&&!node('#calendar').innerHTML.includes('<span>오전</span>'),'all shows dots only');assert.match(node('#doctor-timetables').innerHTML,/테스트/);assert.match(node('#doctor-timetables').innerHTML,/다른/);
+  click({scheduleDoctor:''});assert.equal((node('#calendar').innerHTML.match(/schedule-work-dot/g)||[]).length,8,'all shows each of two working doctors on the four Mondays');assert.ok(!node('#calendar').innerHTML.includes('<span>~7시</span>')&&!node('#calendar').innerHTML.includes('<span>오전</span>'),'all shows doctor names without time labels');assert.match(node('#calendar').innerHTML,/<span>테스트 &lt;원장&gt;<\/span>/);assert.match(node('#calendar').innerHTML,/<span>다른<\/span>/);assert.match(node('#doctor-timetables').innerHTML,/테스트/);assert.match(node('#doctor-timetables').innerHTML,/다른/);
   assert.equal(node('.schedule-bottom-sheet').dataset.expanded,'false','doctor filter closes the sheet');
   assert.ok(!node('#doctor-timetables').innerHTML.includes('timetable-show-all'),'all doctors view hides the show-all button');
   assert.equal(vm.runInContext('hasSelectedDay',context),false,'doctor filter resets sheet date selection');
@@ -117,10 +117,14 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   closures=[{id:1,doctor_id:1,start_date:'2030-06-10',end_date:'2030-06-10'}];
   await interval();await flush();assert.match(node('#schedule-detail').innerHTML,/휴진/);assert.ok(!node('#schedule-detail').innerHTML.includes('진료시간'));
   assert.match(node('#calendar').innerHTML,/closure-band/,'closure ribbons remain visible');
+  assert.match(node('#calendar').innerHTML,/class="closure-badge" aria-hidden="true">휴<\/span>/,'closure contains a red badge');
+  const singlePill=node('#calendar').innerHTML.match(/class="closure-pill-text">([^<]*(?:&lt;[^<]*)?)<\/span>/)?.[1];assert.equal(singlePill,'테스트 &lt;원장&gt;','single day shows doctor name only');
   closures.push({id:2,doctor_id:1,start_date:'2030-06-09',end_date:'2030-06-11'});
   await interval();await flush();click({scheduleDoctor:'1'});
+  assert.equal(node('#calendar').dataset.doctorView,'single','individual doctor activates compact closure spacing');
   assert.match(node('#calendar').innerHTML,/--calendar-work-row:4/,'work labels move below both overlapping closure lanes');
   assert.match(node('#calendar').innerHTML,/grid-row:2/);assert.match(node('#calendar').innerHTML,/grid-row:3/);
+  assert.match(node('#calendar').innerHTML,/class="closure-pill-text">테스트 &lt;원장&gt; 6\.9~11<\/span>/,'multi-day closure shows doctor and dates');
   const closureWeek=node('#calendar').innerHTML.match(/<div class="calendar-week" style="--calendar-work-row:4">([\s\S]*?)<\/div>/)?.[1]||'';
   assert.ok(closureWeek.indexOf('calendar-work-cell')>closureWeek.lastIndexOf('class="closure-band'),'closure ribbons are rendered before work labels');
   click({scheduleDoctor:''});
