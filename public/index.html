@@ -8,9 +8,16 @@
   <meta name="color-scheme" content="light">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="연세제일안과">
+  <meta name="apple-mobile-web-app-title" content="연세제일안과">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="description" content="연세제일안과 원장별 진료 일정과 휴진, 병원 진료시간을 확인하세요.">
   <title>연세제일안과 · 진료 일정</title>
+  <style>
+    .app-launch-screen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#2b55ed;pointer-events:none}
+    .app-launch-screen img{display:block;width:min(64vw,260px);height:auto;filter:brightness(0) invert(1)}
+    html[data-app-ready=true] .app-launch-screen{display:none}
+  </style>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -35,6 +42,8 @@
   <script defer src="scripts/app-install.js"></script>
 </head>
 <body>
+  <div class="app-launch-screen" aria-hidden="true"><img src="assets/logo.svg" alt="" width="260" height="59" fetchpriority="high"></div>
+  <noscript><style>.app-launch-screen{display:none}</style></noscript>
   <div class="app-shell">
     <header class="schedule-brand-header" aria-label="연세제일안과 진료일정">
       <img src="assets/logo.svg" alt="연세제일안과" width="160" height="36">
