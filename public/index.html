@@ -15,12 +15,12 @@
   <title>연세제일안과 · 진료 일정</title>
   <style>
     .app-launch-screen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#2b55ed;pointer-events:none;animation:launch-fallback 0s 8s forwards}
-    .app-launch-screen img{display:block;width:min(64vw,260px);height:auto;filter:brightness(0) invert(1)}
+    .app-launch-screen img{display:block;width:min(34vw,144px);height:auto}
     html[data-app-ready=true] .app-launch-screen{display:none}
     @keyframes launch-fallback{to{visibility:hidden}}
   </style>
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="assets/app-icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="styles.css">
@@ -42,7 +42,7 @@
   <script defer src="scripts/app-install.js"></script>
 </head>
 <body>
-  <div class="app-launch-screen" aria-hidden="true"><img src="assets/logo.svg" alt="" width="260" height="59" fetchpriority="high"></div>
+  <div class="app-launch-screen" aria-hidden="true"><img src="assets/symbol-white.svg" alt="" width="144" height="144" fetchpriority="high"></div>
   <noscript><style>.app-launch-screen{display:none}</style></noscript>
   <div class="app-shell">
     <header class="schedule-brand-header" aria-label="연세제일안과 진료일정">
