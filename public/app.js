@@ -22,7 +22,7 @@ let sheetGesture=null,calendarGesture=null,ignoreSheetClickUntil=0,ignoreCalenda
 function resetSheetDrag(){const sheet=$('.schedule-bottom-sheet');sheet.dataset.dragging='false';sheet.style.removeProperty('--sheet-drag');}
 function updateSheetVisibility(){
   const bounds=$('.schedule-calendar-surface').getBoundingClientRect?.(),header=$('.schedule-brand-header').offsetHeight||60;
-  const visible=!bounds||(bounds.bottom>header&&bounds.top<(window.innerHeight||document.documentElement.clientHeight||800));
+  const visible=$('#monthly-schedule')?.open!==false&&(!bounds||(bounds.bottom>header&&bounds.top<(window.innerHeight||document.documentElement.clientHeight||800)));
   const sheet=$('.schedule-bottom-sheet');sheet.hidden=!visible;
   $('.schedule-sheet-backdrop').hidden=!visible;
   $('#schedule-sheet-body').inert=!visible||sheet.dataset.expanded!=='true';
@@ -34,7 +34,7 @@ function updateCompactHeader(){
   const scrolled=Number(window.scrollY||document.scrollingElement?.scrollTop||0),brand=$('.schedule-brand-header');
   if(root.dataset.compactHeader!=='true')fullScheduleHeaderHeight=top.offsetHeight||fullScheduleHeaderHeight;
   const tables=$('#doctor-timetables'),next=tables.hidden?$('.schedule-hours-section'):tables,rect=next.getBoundingClientRect?.();
-  const logoOnly=scrolled>0&&!!rect&&rect.top<=(brand.offsetHeight||60)+fullScheduleHeaderHeight+12;
+  const logoOnly=$('#monthly-schedule')?.open!==false&&scrolled>0&&!!rect&&rect.top<=(brand.offsetHeight||60)+fullScheduleHeaderHeight+12;
   const compact=calendarVisible&&!logoOnly&&scrolled>120&&$('.schedule-bottom-sheet').dataset.expanded==='true';
   root.dataset.logoOnlyHeader=String(logoOnly);top.inert=logoOnly;
   brand.inert=compact;$('.schedule-calendar-top .calendar-head').inert=compact||logoOnly;
@@ -56,6 +56,7 @@ function setScheduleSheet(open){
 }
 async function refreshSchedules({rotateTip=false}={}){
   if(rotateTip){
+    $('#monthly-schedule').open=false;
     window.ClinicEyeTips?.show();
     calendarMonth=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}));selectedDate=new Date(calendarMonth);
     scheduleDoctor='';hasSelectedDay=false;sheetGesture=null;calendarGesture=null;ignoreSheetClickUntil=0;ignoreCalendarClickUntil=0;
@@ -184,6 +185,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('focus',refreshSchedules);
 window.addEventListener('online',refreshSchedules);
 window.addEventListener('scroll',updateCompactHeader,{passive:true});
+document.addEventListener('toggle',event=>{
+  if(event.target?.id!=='monthly-schedule')return;
+  if(!event.target.open){hasSelectedDay=false;setScheduleSheet(false);$('#schedule-sheet-body').scrollTop=0;}
+  updateCompactHeader();
+},true);
 window.addEventListener('resize',updateCompactHeader,{passive:true});
 window.setInterval(()=>{if(document.visibilityState==='visible')refreshSchedules();},window.scheduleProject.refreshIntervalMs);
 setScheduleTheme(document.documentElement.dataset.theme==='dark',false);

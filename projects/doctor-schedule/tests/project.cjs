@@ -42,6 +42,13 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   assert.doesNotMatch(read('index.html'),/schedule-footer|id="shared-admin"|id="sync-status"/,'page ends with clinic hours, without footer controls');
   vm.runInContext('calendarMonth=new Date(2030,5,1);selectedDate=new Date(2030,5,10);calendar()',context);
   assert.match(node('#schedule-detail').innerHTML,/테스트 &lt;원장&gt;/);assert.match(node('#schedule-detail').innerHTML,/오후 7:00/);
+  assert.match(node('#main').innerHTML,/<details id="monthly-schedule" class="monthly-schedule"><summary><span class="monthly-schedule-label">/,'monthly accordion starts collapsed');
+  assert.ok(node('#main').innerHTML.indexOf('monthly-schedule')<node('#main').innerHTML.indexOf('id="calendar"'));
+  assert.ok(node('#main').innerHTML.indexOf('id="doctor-timetables"')<node('#main').innerHTML.indexOf('</details>'),'regular timetable is inside the monthly accordion');
+  node('#monthly-schedule').open=false;handlers.toggle({target:{id:'monthly-schedule',open:false}});
+  assert.equal(node('.schedule-bottom-sheet').hidden,true,'closed monthly accordion hides the bottom sheet');
+  node('#monthly-schedule').open=true;handlers.toggle({target:{id:'monthly-schedule',open:true}});
+  assert.equal(node('.schedule-bottom-sheet').hidden,false,'opening the monthly accordion enables the visible-calendar sheet');
   vm.runInContext('renderTodaySchedule(new Date(2030,5,10))',context);
   assert.match(node('#today-clinic-date').textContent,/2030년 6월 10일/);
   assert.match(node('#today-clinic-hours').textContent,/오전 8:30 ~ 오후 5:00/,'today clinic hours use the stored hospital weekday hours');
