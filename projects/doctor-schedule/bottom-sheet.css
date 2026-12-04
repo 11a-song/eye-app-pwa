@@ -18,15 +18,15 @@
 html[data-theme=dark] .today-clinic-doctor{background:#1c2839;border-color:#536177}
 .today-clinic-message{margin:0;padding:12px 0;font-size:15px;color:var(--muted)}
 .monthly-schedule{margin:0 0 22px}
-.monthly-schedule>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border:1px solid #2b55ed;border-radius:999px;background:#2b55ed;color:#fff;font-size:20px;font-weight:700;line-height:1.5;list-style:none;cursor:pointer}
+.monthly-schedule>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px 14px 28px;border:3px solid #2b55ed;border-radius:999px;background:#fff;color:#2b55ed;font-size:20px;font-weight:700;line-height:1.5;list-style:none;cursor:pointer}
 .monthly-schedule>summary::-webkit-details-marker{display:none}
 .monthly-schedule-label{display:inline-flex;align-items:center;gap:10px}
 .monthly-schedule-label svg{width:22px;height:22px;flex:0 0 auto}
-.monthly-schedule>summary>svg{width:20px;height:20px;transition:transform .2s ease}
+.monthly-schedule>summary>svg{width:20px;height:20px;flex:0 0 auto;color:#404348;transition:transform .2s ease}
 .monthly-schedule[open]>summary>svg{transform:rotate(180deg)}
 .monthly-schedule>summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .monthly-schedule-content{padding-bottom:8px}
-html[data-theme=dark] .monthly-schedule>summary{background:#2b55ed;border-color:#2b55ed;color:#fff}
+html[data-theme=dark] .monthly-schedule>summary{background:#fff;border-color:#2b55ed;color:#2b55ed}
 .schedule-view{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 .schedule-view .schedule-bottom-sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,480px);z-index:40;margin:0;padding:0;border-radius:24px 24px 0 0;background:#fff;color:var(--text);box-shadow:0 -5px 24px #18263526;scroll-margin:0;padding-bottom:env(safe-area-inset-bottom)}
 .schedule-sheet-header{position:relative;min-height:82px;padding:0 18px}
@@ -133,7 +133,7 @@ html,body{overscroll-behavior-y:none}
 .schedule-install-footer:has(.schedule-install-button[hidden]){grid-template-columns:1fr}
 .schedule-theme-toggle{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:12px;border:1px solid #d4d8df;border-radius:999px;background:#fff;color:var(--text);font-size:16px;font-weight:600}
 .schedule-theme-toggle svg{width:20px;height:20px}
-.schedule-install-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:12px 18px;border:1px solid #2b55ed;border-radius:999px;background:#fff;color:#2b55ed;font-size:16px;font-weight:600}
+.schedule-install-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:12px 18px;border:0;border-radius:0;background:transparent;color:#2b55ed;font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .schedule-install-button svg{width:21px;height:21px}
 .schedule-install-button:disabled{opacity:.6}
 .app-install-dialog{padding-top:26px;padding-right:58px}
@@ -160,4 +160,5 @@ html[data-theme=dark] .closure-pill{background:#48323d;border-color:#714052}
 html[data-theme=dark] .schedule-view .schedule-bottom-sheet,html[data-theme=dark] .doctor-bio-dialog,html[data-theme=dark] .clinic-contact-popover{background:#1c2839;color:var(--text)}
 html[data-theme=dark] .schedule-view .schedule-bottom-sheet .schedule-entry+.schedule-entry{border-color:#3b4a60}
 html[data-theme=dark] .schedule-theme-toggle,html[data-theme=dark] .schedule-install-button{background:#1c2839;border-color:#789cff;color:#e5ebf5}
+html[data-theme=dark] .schedule-install-button{background:transparent;border:0}
 html[data-theme=dark] .clinic-contact-heading button{background:#354154}
