@@ -68,6 +68,9 @@ function openScheduleDay(value){
 function setScheduleTheme(dark,persist=true){
   document.documentElement.dataset.theme=dark?'dark':'light';
   $('[data-toggle-theme]')?.setAttribute('aria-pressed',String(dark));
+  $('[data-toggle-theme]')?.setAttribute('aria-label',dark?'라이트모드로 전환':'다크모드로 전환');
+  const themeIcon=$('[data-toggle-theme] svg');
+  if(themeIcon)themeIcon.innerHTML=dark?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>':'<path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/>';
   if($('[data-theme-label]'))$('[data-theme-label]').textContent=dark?'라이트모드':'다크모드';
   $('meta[name="theme-color"]')?.setAttribute('content',dark?'#151e2c':'#ffffff');
   if(persist)window.ClinicScheduleTheme?.save(dark?'dark':'light');
@@ -95,6 +98,7 @@ document.addEventListener('click',event=>{
   const dayRegion=event.target.closest('[data-calendar-day]');
   if(dayRegion?.dataset.calendarDay){openScheduleDay(dayRegion.dataset.calendarDay);return;}
   const button=event.target.closest('button');if(!button)return;
+  if(button.hasAttribute('data-logo-refresh')){refreshSchedules({rotateTip:true});return;}
   if(button.hasAttribute('data-toggle-theme')){setScheduleTheme(document.documentElement.dataset.theme!=='dark');return;}
   if(button.hasAttribute('data-timetable-show-all')){
     scheduleDoctor='';hasSelectedDay=false;sheetGesture=null;setScheduleSheet(false);$('#schedule-sheet-body').scrollTop=0;calendar();
@@ -176,5 +180,4 @@ setScheduleTheme(document.documentElement.dataset.theme==='dark',false);
 calendar();
 document.documentElement.dataset.appReady='true';
 refreshSchedules();
-window.ClinicPullRefresh?.init({refresh:()=>refreshSchedules({rotateTip:true})});
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});

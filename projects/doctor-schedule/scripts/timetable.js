@@ -20,6 +20,10 @@ function calendarWorkMarker(entry,date,showTime){
   const name=(doctor?.name||'원장').replace(/\s*원장\s*$/,'').trim();
   return scheduleMarker(doctor,kind,showTime?label:name,`${doctor?.name||'원장'} · ${label}`);
 }
+function sortCalendarEntries(entries,date){
+  const rank=entry=>['오전','오후'].includes(window.ClinicSchedule.workHours(entry,date,scheduleData.clinicHours).label)?1:0;
+  return entries.slice().sort((a,b)=>rank(a)-rank(b));
+}
 function renderWeeklyTimetables(){
   const root=$('#doctor-timetables');
   if(scheduleDoctor===null||scheduleState!=='ready'){root.innerHTML='';root.hidden=true;return;}

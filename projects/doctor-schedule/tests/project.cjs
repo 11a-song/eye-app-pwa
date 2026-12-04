@@ -18,6 +18,11 @@ const context=vm.createContext({URL,URLSearchParams,AbortSignal,Date,Intl,consol
 for(const file of ['scripts/theme.js','config.js','scripts/supabase-config.js','scripts/holidays.js','scripts/schedule-model.js','scripts/schedule-source.js','scripts/timetable.js','scripts/schedule-view.js','scripts/eye-tips.js','app.js'])vm.runInContext(read(file),context,{filename:file});
 function reloadTheme(){const page={dataset:{}};const next=vm.createContext({window:{localStorage:context.window.localStorage},document:{documentElement:page,querySelector:()=>null}});vm.runInContext(read('scripts/theme.js'),next);return page.dataset.theme;}
 assert.equal(context.document.documentElement.dataset.appReady,'true','launch screen ends after the initial calendar render without waiting for the DB');
+assert.ok(!read('index.html').includes('src="scripts/pull-refresh.js"'),'pull-to-refresh is not loaded');
+assert.ok(!read('app.js').includes('ClinicPullRefresh?.init'),'pull-to-refresh is not initialized');
+assert.match(read('index.html'),/data-logo-refresh/,'header logo is a refresh control');
+assert.match(read('index.html'),/class="schedule-header-theme" data-toggle-theme/,'theme control is in the header');
+assert.ok(!node('#main').innerHTML.includes('data-toggle-theme'),'footer has no theme control');
 assert.match(read('index.html'),/noscript><style>\.app-launch-screen\{display:none\}/,'disabled JavaScript cannot leave the launch overlay stuck');
 assert.match(read('index.html'),/animation:launch-fallback 0s 8s forwards/,'script loading failure cannot leave the launch overlay indefinitely');
 const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediate(resolve));};
@@ -41,7 +46,8 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   assert.ok(node('#main').innerHTML.indexOf('id="doctor-filters"')<node('#main').innerHTML.indexOf('id="calendar"'),'doctor buttons precede calendar');
   assert.ok(!node('#main').innerHTML.includes('calendar-key'));
   assert.ok(!node('#calendar').innerHTML.includes('day-dots'),'calendar omits repeated work markers');
-  const click=attributes=>handlers.click({target:{closest:()=>({dataset:attributes,hasAttribute:name=>name==='data-sheet-close'&&attributes.close||name==='data-sheet-toggle'&&attributes.toggle||name==='data-bio-close'&&attributes.bioClose||name==='data-toggle-theme'&&attributes.theme||name==='data-timetable-show-all'&&attributes.timetableAll})}});
+  const click=attributes=>handlers.click({target:{closest:()=>({dataset:attributes,hasAttribute:name=>name==='data-sheet-close'&&attributes.close||name==='data-sheet-toggle'&&attributes.toggle||name==='data-bio-close'&&attributes.bioClose||name==='data-logo-refresh'&&attributes.logoRefresh||name==='data-toggle-theme'&&attributes.theme||name==='data-timetable-show-all'&&attributes.timetableAll})}});
+  assert.equal(vm.runInContext("sortCalendarEntries([{doctorId:'am',period:'morning'},{doctorId:'full1',period:'full'},{doctorId:'pm',period:'afternoon'},{doctorId:'full2',period:'full'}],'2030-06-10').map(row=>row.doctorId).join(',')",context),'full1,full2,am,pm','calendar places half-day clinics after full-day clinics while keeping order within each group');
   click({theme:true});assert.equal(context.document.documentElement.dataset.theme,'dark');assert.equal(node('meta[name="theme-color"]').attrs.content,'#151e2c');assert.equal(node('[data-theme-label]').textContent,'라이트모드');
   assert.equal(reloadTheme(),'dark','new page restores saved dark mode before rendering');
   click({theme:true});assert.equal(context.document.documentElement.dataset.theme,'light');assert.equal(reloadTheme(),'light','explicit light selection replaces saved dark preference');
@@ -118,7 +124,8 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   assert.ok(!node('#calendar').innerHTML.includes('dot-surgery'),'clinic plus surgery displays clinic marker instead of surgery dot');
   const mixedClinic=vm.runInContext("selectedSchedule('2030-06-10','1').entries[0]",context);assert.equal(context.window.ClinicSchedule.workHours(mixedClinic,'2030-06-10').label,'오후');
   vm.runInContext("{const previous=selectedDate;selectedDate=new Date(2030,5,10);renderScheduleDetail();selectedDate=previous;}",context);
-  assert.match(node('#schedule-detail').innerHTML,/period-tag surgery-tag">수술<\/span><span class="period-tag afternoon-tag">오후<\/span>/,'AM surgery plus PM clinic shows both surgery and afternoon badges');
+  assert.match(node('#schedule-detail').innerHTML,/period-tag surgery-tag">수술<\/span><span class="period-tag afternoon-tag">오후진료<\/span>/,'AM surgery plus PM clinic shows both surgery and afternoon clinic badges');
+  assert.match(node('#schedule-detail').innerHTML,/class="schedule-time-label">진료시간<\/span>/,'clinic hours label uses an outlined badge without pipes');
   assert.equal((node('#doctor-timetables').innerHTML.match(/class="timetable-surgery"/g)||[]).length,1,'AM surgery and PM clinic render independently');
   assert.match(vm.runInContext("calendarWorkMarker({doctorId:'1',period:'afternoon',amPeriod:'surgery',pmPeriod:'full'},'2030-06-10',true)",context),/<span>오후진료<\/span>/);
   savedRule.am_period='none';savedRule.pm_period='none';vm.runInContext('calendar()',context);
@@ -163,7 +170,7 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   await interval();await flush();assert.equal(node('.schedule-bottom-sheet').dataset.expanded,'true','automatic refresh preserves an open sheet');
   vm.runInContext("scheduleDoctor='1';calendarMonth=new Date(2030,5,1);openDoctorBio('1')",context);
   vm.runInContext('setScheduleTheme(true)',context);
-  await vm.runInContext('refreshSchedules({rotateTip:true})',context);await flush();assert.equal(node('.schedule-bottom-sheet').dataset.expanded,'false');assert.equal(vm.runInContext('hasSelectedDay',context),false,'manual refresh resets sheet selection');assert.equal(node('#sheet-prompt').hidden,false);
+  vm.runInContext('ignoreSheetClickUntil=0;ignoreCalendarClickUntil=0',context);click({logoRefresh:true});await flush();assert.equal(node('.schedule-bottom-sheet').dataset.expanded,'false');assert.equal(vm.runInContext('hasSelectedDay',context),false,'manual refresh resets sheet selection');assert.equal(node('#sheet-prompt').hidden,false);
   assert.equal(vm.runInContext('scheduleDoctor',context),'','manual refresh restores default all-doctors filter');assert.equal(node('#doctor-timetables').hidden,false);assert.equal(node('#doctor-bio').open,false,'manual refresh closes biography dialog');
   assert.equal(context.document.documentElement.dataset.theme,'dark','manual refresh preserves selected dark mode');assert.equal(reloadTheme(),'dark');
   assert.equal(vm.runInContext("calendarMonth.getFullYear()*12+calendarMonth.getMonth()",context),vm.runInContext("(()=>{const today=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}));return today.getFullYear()*12+today.getMonth();})()",context),'manual refresh returns to current Korea month');

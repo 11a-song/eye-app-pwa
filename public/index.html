@@ -38,7 +38,6 @@
   <script defer src="scripts/timetable.js"></script>
   <script defer src="scripts/schedule-view.js"></script>
   <script defer src="scripts/eye-tips.js"></script>
-  <script defer src="scripts/pull-refresh.js"></script>
   <script defer src="app.js"></script>
   <script defer src="scripts/app-install.js"></script>
 </head>
@@ -47,8 +46,9 @@
   <noscript><style>.app-launch-screen{display:none}</style></noscript>
   <div class="app-shell">
     <header class="schedule-brand-header" aria-label="연세제일안과 진료일정">
-      <img src="assets/logo.svg" alt="연세제일안과" width="160" height="36">
+      <button type="button" class="schedule-logo-refresh" data-logo-refresh aria-label="연세제일안과 · 진료일정 새로고침"><img src="assets/logo.svg" alt="연세제일안과" width="160" height="36"></button>
       <nav class="schedule-header-actions" aria-label="예약 및 문의">
+        <button type="button" class="schedule-header-theme" data-toggle-theme aria-label="다크모드" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg></button>
         <button type="button" popovertarget="clinic-booking">예약</button>
         <button type="button" popovertarget="clinic-contact">문의</button>
       </nav>
