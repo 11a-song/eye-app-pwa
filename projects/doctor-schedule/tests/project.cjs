@@ -44,7 +44,14 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   assert.match(node('#schedule-detail').innerHTML,/테스트 &lt;원장&gt;/);assert.match(node('#schedule-detail').innerHTML,/오후 7:00/);
   assert.match(node('#main').innerHTML,/<section id="monthly-schedule" class="monthly-schedule"/,'monthly schedule is a visible tabbed section');
   assert.ok(node('#main').innerHTML.indexOf('monthly-schedule')<node('#main').innerHTML.indexOf('id="calendar"'));
-  assert.ok(node('#main').innerHTML.indexOf('id="month-label"')<node('#main').innerHTML.indexOf('id="sheet-prompt"')&&node('#main').innerHTML.indexOf('id="sheet-prompt"')<node('#main').innerHTML.indexOf('id="doctor-filters"'),'date selection hint sits below the month heading');
+  assert.equal(node('#sheet-prompt').hidden,true,'initial date hint is hidden');
+  context.window.scrollY=200;node('.schedule-calendar-top').getBoundingClientRect=()=>({top:60});
+  node('.schedule-calendar-surface').getBoundingClientRect=()=>({top:300,bottom:1200});windowEvents.scroll();
+  assert.equal(context.document.documentElement.dataset.calendarPinned,'true');assert.equal(node('#sheet-prompt').hidden,true,'sticky heading does not show the current-month hint on another month');
+  node('.schedule-calendar-top').getBoundingClientRect=()=>({top:300});windowEvents.scroll();
+  assert.equal(node('#sheet-prompt').hidden,true,'hint hides again outside the sticky state');
+  delete node('.schedule-calendar-top').getBoundingClientRect;delete node('.schedule-calendar-surface').getBoundingClientRect;context.window.scrollY=0;
+  assert.ok(node('#main').innerHTML.indexOf('id="sheet-prompt"')>node('#main').innerHTML.indexOf('schedule-install-footer'),'date hint is a floating banner outside the month heading');
   assert.ok(!node('#main').innerHTML.includes('id="doctor-timetables"'),'monthly accordion no longer contains regular timetables');
   vm.runInContext('renderTodaySchedule(new Date(2030,5,10))',context);
   assert.match(node('#today-clinic-date').textContent,/2030년 6월 10일/);
@@ -89,6 +96,10 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   assert.equal(node('[data-schedule-month="1"]').attrs['aria-selected'],'true','next-month tab renders the next month');
   assert.equal(vm.runInContext('calendarMonth.getFullYear()*12+calendarMonth.getMonth()',context),vm.runInContext('clinicDayDate(0).getFullYear()*12+clinicDayDate(0).getMonth()+1',context));
   click({scheduleMonth:'0'});assert.equal(node('[data-schedule-month="0"]').attrs['aria-selected'],'true');
+  assert.equal(node('#sheet-prompt').hidden,false,'current-month calendar shows the floating instruction until a date is picked');
+  click({day:'1'});assert.equal(node('#sheet-prompt').hidden,true,'selecting a date replaces the floating hint with date details');
+  assert.equal(node('.schedule-bottom-sheet').hidden,false);
+  click({close:true});assert.equal(node('#sheet-prompt').hidden,false,'closing date details restores the current-month instruction');
   let monthScroll;
   context.window.scrollY=900;context.window.scrollTo=options=>{monthScroll=options;};
   node('.schedule-month-heading').offsetHeight=100;node('#calendar-weekdays').offsetHeight=20;
@@ -102,7 +113,7 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   delete context.window.scrollTo;context.window.scrollY=0;delete node('.schedule-month-heading').offsetHeight;delete node('#calendar-weekdays').offsetHeight;delete node('.schedule-calendar-surface').getBoundingClientRect;
   const stickyMarkup=node('#main').innerHTML.split('<div class="schedule-calendar-top">')[1].split('<section class="schedule-calendar-card">')[0];
   assert.ok(stickyMarkup.includes('id="month-label"')&&stickyMarkup.includes('id="calendar-weekdays"'));
-  assert.ok(stickyMarkup.indexOf('id="month-label"')<stickyMarkup.indexOf('id="sheet-prompt"')&&stickyMarkup.indexOf('id="sheet-prompt"')<stickyMarkup.indexOf('id="doctor-filters"')&&stickyMarkup.indexOf('id="doctor-filters"')<stickyMarkup.indexOf('id="calendar-weekdays"'),'hint and doctor buttons retain their original position between month and weekday labels');
+  assert.ok(!stickyMarkup.includes('id="sheet-prompt"')&&stickyMarkup.indexOf('id="month-label"')<stickyMarkup.indexOf('id="doctor-filters"')&&stickyMarkup.indexOf('id="doctor-filters"')<stickyMarkup.indexOf('id="calendar-weekdays"'),'floating hint no longer occupies the sticky region');
   vm.runInContext('calendarMonth=new Date(2030,5,1);selectedDate=new Date(2030,5,10);calendar()',context);
   assert.equal(vm.runInContext("sortCalendarEntries([{doctorId:'am',period:'morning'},{doctorId:'full1',period:'full'},{doctorId:'pm',period:'afternoon'},{doctorId:'full2',period:'full'}],'2030-06-10').map(row=>row.doctorId).join(',')",context),'full1,full2,am,pm','calendar places half-day clinics after full-day clinics while keeping order within each group');
   click({theme:true});assert.equal(context.document.documentElement.dataset.theme,'dark');assert.equal(node('meta[name="theme-color"]').attrs.content,'#151e2c');assert.equal(node('[data-theme-label]').textContent,'라이트모드');
@@ -141,7 +152,7 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   assert.equal(node('.schedule-bottom-sheet').dataset.expanded,'false','doctor filter closes the sheet');
   assert.ok(!node('#doctor-timetables').innerHTML.includes('timetable-show-all'),'all doctors view hides the show-all button');
   assert.equal(vm.runInContext('hasSelectedDay',context),false,'doctor filter resets sheet date selection');
-  assert.equal(node('#sheet-prompt').hidden,false);assert.equal(node('#selected-label').hidden,true);
+  assert.equal(node('#sheet-prompt').hidden,true);assert.equal(node('#selected-label').hidden,true);
   assert.equal(node('[data-sheet-toggle]').disabled,true);assert.equal(node('#schedule-sheet-body').scrollTop,0);
   click({scheduleDoctor:''});assert.ok(!node('#calendar').innerHTML.includes('schedule-work-dot'));assert.equal(node('#doctor-timetables').hidden,true,'second all click clears the calendar markers and weekly charts');
   click({scheduleDoctor:'1'});click({scheduleDoctor:'1'});assert.ok(!node('#calendar').innerHTML.includes('schedule-work-dot'));assert.equal(node('#doctor-timetables').hidden,true,'second doctor click clears markers and chart');
@@ -208,7 +219,7 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   context.window.scrollY=200;windowEvents.scroll();
   click({close:true});assert.equal(node('.schedule-bottom-sheet').dataset.expanded,'false');assert.equal(node('#schedule-sheet-body').inert,true);
   assert.equal(context.document.documentElement.dataset.compactHeader,'false','closing sheet restores the full sticky header');assert.equal(node('.schedule-brand-header').inert,false);context.window.scrollY=0;
-  assert.equal(node('#sheet-prompt').hidden,false,'closed sheet always shows the date prompt');assert.equal(node('#selected-label').hidden,true);
+  assert.equal(node('#sheet-prompt').hidden,true,'date prompt is hidden before the monthly header sticks');assert.equal(node('#selected-label').hidden,true);
   click({toggle:true});assert.equal(node('.schedule-bottom-sheet').dataset.expanded,'true');
   handlers.keydown({key:'Escape'});assert.equal(node('.schedule-bottom-sheet').dataset.expanded,'false');
   function swipe({body=false,scrollTop=0,dx=0,dy=90,cancel=false}={}){

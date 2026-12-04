@@ -29,17 +29,19 @@ function updateSheetVisibility(){
   const sheet=$('.schedule-bottom-sheet'),visible=inView&&sheet.dataset.expanded==='true';sheet.hidden=!visible;
   $('.schedule-sheet-backdrop').hidden=!visible;
   $('#schedule-sheet-body').inert=!visible||sheet.dataset.expanded!=='true';
+  const now=clinicDayDate(0),thisMonth=calendarMonth.getFullYear()===now.getFullYear()&&calendarMonth.getMonth()===now.getMonth();
+  $('#sheet-prompt').hidden=!inView||!thisMonth||sheet.dataset.expanded==='true';
   return inView;
 }
 function updateCompactHeader(){
   updateSheetVisibility();
   const root=document.documentElement,top=$('.schedule-calendar-top');
   const scrolled=Number(window.scrollY||document.scrollingElement?.scrollTop||0),brand=$('.schedule-brand-header');
-  const headingHeight=$('.schedule-month-heading').offsetHeight||132,weekdaysHeight=$('#calendar-weekdays').offsetHeight||44;
-  top.style.setProperty('--month-heading-height',headingHeight+'px');
-  fullScheduleHeaderHeight=headingHeight+weekdaysHeight;
+  fullScheduleHeaderHeight=top.offsetHeight||200;
   const rect=$('.schedule-calendar-surface').getBoundingClientRect?.();
   const logoOnly=scrolled>0&&!!rect&&rect.bottom<=(brand.offsetHeight||60)+fullScheduleHeaderHeight+12;
+  const topRect=top.getBoundingClientRect?.(),pinned=!logoOnly&&scrolled>0&&!!topRect&&topRect.top<=(brand.offsetHeight||60)+1;
+  root.dataset.calendarPinned=String(pinned);
   root.dataset.logoOnlyHeader=String(logoOnly);top.inert=logoOnly;
   brand.inert=false;$('.schedule-calendar-top .calendar-head').inert=logoOnly;
   root.dataset.compactHeader='false';top.style.removeProperty('--compact-reserve');
@@ -49,7 +51,6 @@ function setScheduleSheet(open){
   $('.schedule-bottom-sheet').dataset.expanded=String(open);
   $('[data-sheet-toggle]').setAttribute('aria-expanded',String(open));
   $('[data-sheet-toggle]').disabled=!hasSelectedDay;
-  $('#sheet-prompt').hidden=false;
   $('#selected-label').hidden=!open;
   $('[data-sheet-close]').hidden=!open;
   $('#schedule-sheet-body').inert=!open;
