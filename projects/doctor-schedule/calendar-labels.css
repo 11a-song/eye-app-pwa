@@ -32,7 +32,7 @@
 .doctor-filter-dot{flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:var(--doctor-color)}
 .schedule-calendar-card{padding-top:0}
 .schedule-calendar-top{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:15;margin-inline:-24px;padding:20px 24px 10px;border-radius:0;background:#fff}
-.schedule-calendar-surface{margin-inline:-24px;padding:24px 24px 20px;border-radius:0;background:#f7f8fa}
+.schedule-calendar-surface{margin-inline:-24px;padding:24px 24px 20px;border-radius:0;background:#f5f6f8}
 .schedule-calendar-top .calendar-doctor-filters{margin-bottom:0}
 .schedule-calendar-top .calendar-weekdays{margin:12px 0 0;padding:0;text-align:center}
 .schedule-calendar-top .weekday{padding:0;font-size:14px;font-weight:500;color:#77838a}

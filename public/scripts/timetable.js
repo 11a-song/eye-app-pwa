@@ -24,14 +24,15 @@ function sortCalendarEntries(entries,date){
   const rank=entry=>['오전','오후'].includes(window.ClinicSchedule.workHours(entry,date,scheduleData.clinicHours).label)?1:0;
   return entries.slice().sort((a,b)=>rank(a)-rank(b));
 }
-function renderWeeklyTimetables(){
+function renderWeeklyTimetables(doctorId){
   const root=$('#doctor-timetables');
-  if(scheduleDoctor===null||scheduleState!=='ready'){root.innerHTML='';root.hidden=true;return;}
+  const filter=doctorId===undefined?scheduleDoctor:doctorId;
+  if(filter===null||scheduleState!=='ready'){root.innerHTML='';root.hidden=true;return;}
   const monthEnd=scheduleDateKey(new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,0));
-  const doctors=orderedScheduleDoctors().filter(doctor=>(scheduleDoctor===''||doctor.id===scheduleDoctor)&&window.ClinicSchedule.activeOn(doctor,monthEnd)),days=[1,2,3,4,5,6],names=['월','화','수','목','금','토'];
+  const doctors=orderedScheduleDoctors().filter(doctor=>(filter===''||doctor.id===filter)&&window.ClinicSchedule.activeOn(doctor,monthEnd)),days=[1,2,3,4,5,6],names=['월','화','수','목','금','토'];
   if(!doctors.length){root.innerHTML='';root.hidden=true;return;}
   root.hidden=false;
-  root.innerHTML=`<div class="timetable-header"><h2 class="timetable-heading">정기일정표</h2>${scheduleDoctor&&doctors.length===1?'<button type="button" class="timetable-show-all" data-timetable-show-all>전체보기</button>':''}</div>`+doctors.map(doctor=>{
+  root.innerHTML=`<div class="timetable-header"><h2 class="timetable-heading">정기일정표</h2>${doctorId===undefined&&scheduleDoctor&&doctors.length===1?'<button type="button" class="timetable-show-all" data-timetable-show-all>전체보기</button>':''}</div>`+doctors.map(doctor=>{
     const rules=doctor.weeklySchedules||[],name=doctor.name.replace(/\s*원장\s*$/,'').trim(),photo=safeContentUrl(doctor.photoUrl)||'assets/doctor-placeholder.svg';
     const row=period=>`<tr><th scope="row"><span>${period==='am'?'오전':'오후'}</span></th>${days.map((weekday,index)=>{
       const rule=rules.find(item=>Number(item.weekday)===weekday),slot=rule?window.ClinicSchedule.slots(rule)[period]:null,works=rule&&slot!=='none';
