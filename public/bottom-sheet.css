@@ -1,6 +1,13 @@
 [hidden]{display:none!important}
 :root{color-scheme:only light}
-.today-clinic{padding:24px 0 20px;border-bottom:0}
+html{scroll-snap-type:y proximity;scroll-padding-top:calc(68px + env(safe-area-inset-top))}
+.schedule-view>.schedule-hours-section,.schedule-view>.today-clinic,.schedule-view>#monthly-schedule{scroll-snap-align:start;scroll-snap-stop:normal}
+.today-clinic>.clinic-day-tabs{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:17}
+.schedule-hours-section .clinic-hours-title{position:sticky;top:calc(60px + env(safe-area-inset-top));z-index:17;background:#fff;padding-block:8px}
+html[data-theme=dark] .schedule-hours-section .clinic-hours-title{background:#151e2c}
+@media(prefers-reduced-motion:reduce){html{scroll-snap-type:none}}
+.schedule-view>.schedule-hours-section{min-height:calc(100svh - 184px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.today-clinic{min-height:calc(100svh - 176px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:24px 0 20px;border-bottom:0}
 .clinic-day-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:20px;padding:4px;border:0;border-radius:8px;background:#f2f3f6}
 .clinic-day-tabs button{min-height:44px;padding:10px 8px;border:0;border-radius:6px;background:#f2f3f6;color:#404348;font-size:18px;font-weight:500;line-height:1.4}
 .clinic-day-tabs button[aria-selected=true]{background:#2b55ed;color:#fff;font-weight:600}
