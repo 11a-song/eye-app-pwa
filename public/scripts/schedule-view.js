@@ -1,5 +1,32 @@
 function schedule() {
-  return `<div class="schedule-calendar-top"><div class="calendar-head"><button class="icon-button" data-month="-1" aria-label="이전 달">${icon('back')}</button><strong id="month-label"></strong><button class="icon-button" data-month="1" aria-label="다음 달">${icon('arrow')}</button></div><div class="doctor-filters calendar-doctor-filters" id="doctor-filters" role="group" aria-label="원장별 일정 선택"></div><div class="calendar-weekdays" id="calendar-weekdays" aria-hidden="true"></div></div><section class="schedule-calendar-card"><div class="schedule-calendar-surface"><div class="calendar" id="calendar" aria-label="날짜 선택"></div></div><p class="schedule-calendar-notice"><span class="closure-badge notice-closure-badge" aria-hidden="true">휴</span> 휴진 일정은 최대한 신속히 안내드리고 있으나, 갑작스러운 사정으로 변경될 수 있으니 내원전 다시 한번 확인 부탁드립니다.</p><section id="doctor-timetables" class="doctor-timetables" aria-label="원장별 정기 진료시간표" hidden></section></section><section class="schedule-hours-section" aria-labelledby="clinic-hours-heading"><h2 id="clinic-hours-heading" class="timetable-heading">연세제일안과 진료시간</h2><div class="schedule-hours-panel"><dl class="schedule-hours-list" id="schedule-hours"></dl></div></section><section class="schedule-install-footer" aria-label="화면 설정 및 앱 설치"><button type="button" class="schedule-install-button" data-install-app><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>앱 설치</button></section><div class="schedule-sheet-backdrop" aria-hidden="true"></div><aside class="schedule-day-panel schedule-bottom-sheet" data-expanded="false" aria-label="선택한 날짜의 일정"><header class="schedule-sheet-header"><button class="schedule-sheet-toggle" data-sheet-toggle type="button" aria-expanded="false" aria-controls="schedule-sheet-body" disabled><span class="schedule-sheet-handle" aria-hidden="true"></span><span id="sheet-prompt">달력의 날짜를 선택하면 자세한 일정이 표시됩니다.</span><strong id="selected-label" hidden></strong></button><button type="button" class="schedule-sheet-close" data-sheet-close aria-label="일정 접기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header><div class="schedule-sheet-body" id="schedule-sheet-body" inert><div id="schedule-detail" aria-live="polite"></div></div></aside>`;
+  return `<section class="today-clinic" aria-labelledby="today-clinic-title"><div class="today-clinic-heading"><h2 id="today-clinic-title">Today</h2><div class="today-clinic-date-copy"><p id="today-clinic-date"></p><p id="today-clinic-hours"></p></div></div><div id="today-clinic-doctors" role="region" aria-label="오늘 진료 원장 · 좌우로 밀어서 보기" tabindex="0" aria-live="polite"></div></section><div class="schedule-calendar-top"><div class="calendar-head"><button class="icon-button" data-month="-1" aria-label="이전 달">${icon('back')}</button><strong id="month-label"></strong><button class="icon-button" data-month="1" aria-label="다음 달">${icon('arrow')}</button></div><div class="doctor-filters calendar-doctor-filters" id="doctor-filters" role="group" aria-label="원장별 일정 선택"></div><div class="calendar-weekdays" id="calendar-weekdays" aria-hidden="true"></div></div><section class="schedule-calendar-card"><div class="schedule-calendar-surface"><div class="calendar" id="calendar" aria-label="날짜 선택"></div></div><p class="schedule-calendar-notice"><span class="closure-badge notice-closure-badge" aria-hidden="true">휴</span> 휴진 일정은 최대한 신속히 안내드리고 있으나, 갑작스러운 사정으로 변경될 수 있으니 내원전 다시 한번 확인 부탁드립니다.</p><section id="doctor-timetables" class="doctor-timetables" aria-label="원장별 정기 진료시간표" hidden></section></section><section class="schedule-hours-section" aria-labelledby="clinic-hours-heading"><h2 id="clinic-hours-heading" class="timetable-heading">연세제일안과 진료시간</h2><div class="schedule-hours-panel"><dl class="schedule-hours-list" id="schedule-hours"></dl></div></section><section class="schedule-install-footer" aria-label="화면 설정 및 앱 설치"><button type="button" class="schedule-install-button" data-install-app><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>앱 설치</button></section><div class="schedule-sheet-backdrop" aria-hidden="true"></div><aside class="schedule-day-panel schedule-bottom-sheet" data-expanded="false" aria-label="선택한 날짜의 일정"><header class="schedule-sheet-header"><button class="schedule-sheet-toggle" data-sheet-toggle type="button" aria-expanded="false" aria-controls="schedule-sheet-body" disabled><span class="schedule-sheet-handle" aria-hidden="true"></span><span id="sheet-prompt">달력의 날짜를 선택하면 자세한 일정이 표시됩니다.</span><strong id="selected-label" hidden></strong></button><button type="button" class="schedule-sheet-close" data-sheet-close aria-label="일정 접기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header><div class="schedule-sheet-body" id="schedule-sheet-body" inert><div id="schedule-detail" aria-live="polite"></div></div></aside>`;
+}
+function todayClinicRank(work){
+  if(!work)return 5;
+  if(work.label==='종일')return work.hours.endsWith('17:00')?1:0;
+  return work.label==='오전'?2:work.label==='오후'?3:4;
+}
+function renderTodaySchedule(date=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}))){
+  $('#today-clinic-date').textContent=new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(date);
+  const dateKey=scheduleDateKey(date),holiday=window.holidayData?.dates?.[dateKey]||'';
+  const kind=holiday.includes('대체공휴일')?'substitute':holiday?'holiday':date.getDay()===6?'saturday':'weekday';
+  const defaults={weekday:['08:30','19:00'],saturday:['08:30','17:00'],holiday:['08:30','13:00'],substitute:['08:30','19:00']};
+  const stored=scheduleData.clinicHours?.find(row=>row.id===kind),valid=value=>/^\d{2}:\d{2}(:\d{2})?$/.test(value||'');
+  const [start,end]=defaults[kind];
+  $('#today-clinic-hours').textContent=scheduleState!=='ready'?'진료시간 확인 중':date.getDay()===0&&!holiday?'일요일 휴진':`진료시간 ${formatClinicTime(valid(stored?.start_time)?stored.start_time:start)} ~ ${formatClinicTime(valid(stored?.end_time)?stored.end_time:end)}`;
+  const root=$('#today-clinic-doctors');
+  if(scheduleState!=='ready'){root.innerHTML=`<p class="today-clinic-message">${scheduleState==='error'?'진료 일정을 불러오지 못했습니다.':'오늘의 진료 일정을 불러오는 중입니다.'}</p>`;return;}
+  const key=scheduleDateKey(date),entries=selectedSchedule(key,'',true).entries;
+  const cards=orderedScheduleDoctors().filter(doctor=>window.ClinicSchedule.activeOn(doctor,key)).map(doctor=>{
+    const entry=entries.find(row=>row.doctorId===doctor.id),work=entry?window.ClinicSchedule.workHours(entry,key,scheduleData.clinicHours):null;
+    return {doctor,work};
+  }).sort((a,b)=>todayClinicRank(a.work)-todayClinicRank(b.work));
+  const html=cards.map(({doctor,work})=>{
+    const name=(doctor?.name||'의료진').replace(/\s*원장\s*$/,'');
+    const period=!work?'휴진':work.label==='수술'?'수술':work.label==='종일'?`종일진료(~${work.hours.endsWith('17:00')?'5':'7'}시)`:work.label+'진료';
+    return `<article class="today-clinic-doctor" style="--doctor-color:${doctorColor(doctor)}"><img src="${escapeHtml(safeContentUrl(doctor?.photoUrl)||'assets/doctor-placeholder.svg')}" alt="" width="68" height="68"><div class="today-clinic-name"><small>안과전문의</small><strong>${escapeHtml(name)}</strong></div><button type="button" class="timetable-bio-button" data-doctor-bio="${escapeHtml(doctor.id)}" aria-label="${escapeHtml(name)} 원장 약력 자세히">자세히</button><span>${period}</span></article>`;
+  }).join('')||'<p class="today-clinic-message">오늘은 등록된 진료 일정이 없습니다.</p>';
+  if(root.innerHTML!==html)root.innerHTML=html;
 }
 function renderDoctorFilters(){
   const name=doctor=>doctor.name.replace(/\s*원장\s*$/,'').trim();
@@ -94,6 +121,7 @@ function renderScheduleHours() {
   }).join('');
 }
 function calendar() {
+  renderTodaySchedule();
   const year = calendarMonth.getFullYear(), month = calendarMonth.getMonth();
   $('[data-month="-1"]').disabled=!scheduleMonthAllowed(new Date(year,month-1,1));
   $('[data-month="1"]').disabled=!scheduleMonthAllowed(new Date(year,month+1,1));

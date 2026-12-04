@@ -20,13 +20,22 @@ $('#main').innerHTML=(window.ClinicEyeTips?.render()||'')+schedule();
 window.ClinicEyeTips?.show();
 let sheetGesture=null,calendarGesture=null,ignoreSheetClickUntil=0,ignoreCalendarClickUntil=0,fullScheduleHeaderHeight=0;
 function resetSheetDrag(){const sheet=$('.schedule-bottom-sheet');sheet.dataset.dragging='false';sheet.style.removeProperty('--sheet-drag');}
+function updateSheetVisibility(){
+  const bounds=$('.schedule-calendar-surface').getBoundingClientRect?.(),header=$('.schedule-brand-header').offsetHeight||60;
+  const visible=!bounds||(bounds.bottom>header&&bounds.top<(window.innerHeight||document.documentElement.clientHeight||800));
+  const sheet=$('.schedule-bottom-sheet');sheet.hidden=!visible;
+  $('.schedule-sheet-backdrop').hidden=!visible;
+  $('#schedule-sheet-body').inert=!visible||sheet.dataset.expanded!=='true';
+  return visible;
+}
 function updateCompactHeader(){
+  const calendarVisible=updateSheetVisibility();
   const root=document.documentElement,top=$('.schedule-calendar-top');
   const scrolled=Number(window.scrollY||document.scrollingElement?.scrollTop||0),brand=$('.schedule-brand-header');
   if(root.dataset.compactHeader!=='true')fullScheduleHeaderHeight=top.offsetHeight||fullScheduleHeaderHeight;
   const tables=$('#doctor-timetables'),next=tables.hidden?$('.schedule-hours-section'):tables,rect=next.getBoundingClientRect?.();
   const logoOnly=scrolled>0&&!!rect&&rect.top<=(brand.offsetHeight||60)+fullScheduleHeaderHeight+12;
-  const compact=!logoOnly&&scrolled>120&&$('.schedule-bottom-sheet').dataset.expanded==='true';
+  const compact=calendarVisible&&!logoOnly&&scrolled>120&&$('.schedule-bottom-sheet').dataset.expanded==='true';
   root.dataset.logoOnlyHeader=String(logoOnly);top.inert=logoOnly;
   brand.inert=compact;$('.schedule-calendar-top .calendar-head').inert=compact||logoOnly;
   if(compact===(root.dataset.compactHeader==='true'))return;
@@ -175,6 +184,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('focus',refreshSchedules);
 window.addEventListener('online',refreshSchedules);
 window.addEventListener('scroll',updateCompactHeader,{passive:true});
+window.addEventListener('resize',updateCompactHeader,{passive:true});
 window.setInterval(()=>{if(document.visibilityState==='visible')refreshSchedules();},window.scheduleProject.refreshIntervalMs);
 setScheduleTheme(document.documentElement.dataset.theme==='dark',false);
 calendar();
