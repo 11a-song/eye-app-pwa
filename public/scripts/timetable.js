@@ -33,7 +33,7 @@ function renderWeeklyTimetables(doctorId){
   if(!doctors.length){root.innerHTML='';root.hidden=true;return;}
   root.hidden=false;
   root.innerHTML=`<div class="timetable-header"><h2 class="timetable-heading">정기일정표</h2>${doctorId===undefined&&scheduleDoctor&&doctors.length===1?'<button type="button" class="timetable-show-all" data-timetable-show-all>전체보기</button>':''}</div>`+doctors.map(doctor=>{
-    const rules=doctor.weeklySchedules||[],name=doctor.name.replace(/\s*원장\s*$/,'').trim(),photo=safeContentUrl(doctor.photoUrl)||'assets/doctor-placeholder.svg';
+    const rules=doctor.weeklySchedules||[],name=doctor.name.replace(/\s*원장\s*$/,'').trim(),photo=doctorPhotoUrl(doctor);
     const row=period=>`<tr><th scope="row"><span>${period==='am'?'오전':'오후'}</span></th>${days.map((weekday,index)=>{
       const rule=rules.find(item=>Number(item.weekday)===weekday),slot=rule?window.ClinicSchedule.slots(rule)[period]:null,works=rule&&slot!=='none';
       if(rule&&(rule.period==='none'||(rule.am_period!=null&&rule.pm_period!=null&&slot==='none')))return '<td aria-label="일정 없음"><span class="timetable-no-work">-</span></td>';

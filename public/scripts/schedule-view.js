@@ -52,7 +52,7 @@ function renderTodaySchedule(date=clinicDayDate()){
   const html=cards.map(({doctor,work})=>{
     const name=(doctor?.name||'의료진').replace(/\s*원장\s*$/,'').trim(),hospitalDuty=!work&&name==='정진호';
     const period=!work?(hospitalDuty?'제대병원 외래ㆍ수술':'휴진'):work.label==='수술'?'수술':work.label==='종일'?`종일진료(~${work.hours.endsWith('17:00')?'5':'7'}시)`:work.label+'진료';
-    return `<article class="today-clinic-doctor" data-closed="${!work||work.label==='수술'}" style="--doctor-color:${doctorColor(doctor)}"><img src="${escapeHtml(safeContentUrl(doctor?.photoUrl)||'assets/doctor-placeholder.svg')}" alt="" width="68" height="68"><div class="today-clinic-name"><small>안과전문의</small><strong>${escapeHtml(name)}</strong></div><button type="button" class="timetable-bio-button" data-doctor-bio="${escapeHtml(doctor.id)}" aria-label="${escapeHtml(name)} 원장 약력 자세히">자세히</button><span${hospitalDuty?' class="hospital-duty"':''}>${period}</span></article>`;
+    return `<article class="today-clinic-doctor" data-closed="${!work||work.label==='수술'}" style="--doctor-color:${doctorColor(doctor)}"><img src="${escapeHtml(doctorPhotoUrl(doctor))}" alt="" width="68" height="68"><div class="today-clinic-name"><small>안과전문의</small><strong>${escapeHtml(name)}</strong></div><button type="button" class="timetable-bio-button" data-doctor-bio="${escapeHtml(doctor.id)}" aria-label="${escapeHtml(name)} 원장 약력 자세히">자세히</button><span${hospitalDuty?' class="hospital-duty"':''}>${period}</span></article>`;
   }).join('')||'<p class="today-clinic-message">오늘은 등록된 진료 일정이 없습니다.</p>';
   if(root.innerHTML!==html)root.innerHTML=html;
 }
@@ -111,7 +111,7 @@ function renderScheduleDetail() {
   const date = scheduleDateKey(selectedDate), day = selectedSchedule(date,'',true);
   const doctorById = id => scheduleData.doctors.find(doctor => doctor.id === id);
   const heading = (doctor,closed,label,mixedSurgery=false) => {
-    const photo = safeContentUrl(doctor?.photoUrl) || 'assets/doctor-placeholder.svg';
+    const photo = doctorPhotoUrl(doctor);
     const tagLabel=label==='오전'?'오전진료':label==='오후'?'오후진료':label;
     const tag=(mixedSurgery?'<span class="period-tag surgery-tag">수술</span>':'')+(closed||label==='오전'||label==='오후'||label==='수술'?`<span class="period-tag ${closed?'closed-tag':label==='오전'?'morning-tag':label==='수술'?'surgery-tag':'afternoon-tag'}">${tagLabel}</span>`:'');
     return `<div class="schedule-doctor" style="--doctor-color:${doctorColor(doctor)}"><img class="schedule-portrait" src="${escapeHtml(photo)}" alt="" style="--doctor-color:${doctorColor(doctor)}"><strong>${escapeHtml((doctor?.name || '의료진').replace(/\s*원장\s*$/,''))}</strong><span class="doctor-title">안과전문의</span>${tag}</div>`;
@@ -180,9 +180,11 @@ function calendar() {
     const longest=list.reduce((best,row)=>!best||row.end-row.start>best.end-best.start?row:best,null);
     return {closure,list,longest};
   });
+  const selectedDoctor=scheduleData.doctors.find(doctor=>doctor.id===scheduleDoctor);
+  const showJungDuty=selectedDoctor?.name?.replace(/\s*원장\s*$/,'').trim()==='정진호';
   for(let week=0;week<weeks;week++){
     const weekStart=week*7-firstDay+1;
-    let cells='',workCells='';
+    let cells='',workCells='',weekdayWork=false;
     for(let column=0;column<7;column++){
     const day=weekStart+column;
     if(day<1||day>days){cells+=`<span class="calendar-outside" aria-hidden="true">${new Date(year,month,day).getDate()}</span>`;continue;}
@@ -192,6 +194,7 @@ function calendar() {
     const state = scheduleState==='ready' ? selectedSchedule(key,scheduleDoctor,true) : {entries:[],closures:[]};
     const clinicCount=state.entries.filter(window.ClinicSchedule.hasClinic).length,surgeryCount=state.entries.filter(row=>!window.ClinicSchedule.hasClinic(row)&&window.ClinicSchedule.hasSurgery(row)).length;
     const work=scheduleDoctor!==null?sortCalendarEntries(state.entries,key).map(entry=>calendarWorkMarker(entry,key,scheduleDoctor!=='')).join(''):'';
+    if(column>=1&&column<=5&&work)weekdayWork=true;
     const holiday = window.holidayData?.dates?.[key];
     cells += `<button data-day="${day}" class="${date.getDay()===0 || holiday?'sun':date.getDay()===6?'sat':''} ${selected?'selected':''} ${isToday?'today':''}" ${isToday?'aria-current="date"':''} aria-label="${year}년 ${month+1}월 ${day}일${holiday?' '+escapeHtml(holiday):''}${clinicCount?' 진료 '+clinicCount+'명':''}${surgeryCount?' 수술 '+surgeryCount+'명':''}${state.closures.length?' 휴진 '+state.closures.length+'명':''}" aria-pressed="${selected}">${isToday?'<small class="today-label">오늘</small>':''}<span class="day-number">${day}</span>${holiday?`<small class="calendar-holiday-name">${escapeHtml(holiday)}</small>`:''}</button>`;
     workCells+=`<div class="calendar-day-caption calendar-work-cell ${scheduleDoctor===''?'all-doctor-dots':''}" style="grid-column:${column+1}" data-calendar-day="${day}" role="button" tabindex="0" aria-label="${year}년 ${month+1}월 ${day}일 진료일정 보기">${work}</div>`;
@@ -208,7 +211,8 @@ function calendar() {
       const description=`${doctor?.name||closure.doctorName} 휴진 ${closure.startDate} ~ ${closure.endDate}`;
       bands+=`<button class="closure-band ${part.from===Number(closure.startDate.slice(8))?'band-start':''} ${part.to===Number(closure.endDate.slice(8))?'band-end':''}" style="grid-column:${part.start}/${part.end+1};grid-row:${lane+2}" data-day="${part.from}" aria-label="${escapeHtml(description)}" title="${escapeHtml(description)}"><span class="closure-pill"><span class="closure-badge" aria-hidden="true">휴</span><span class="closure-pill-text">${escapeHtml(segment.longest===part?label:name)}</span></span></button>`;
     }
-    html+=`<div class="calendar-week" style="--calendar-work-row:${lanes.length+2}">${cells}${bands}${workCells}</div>`;
+    const duty=showJungDuty&&!weekdayWork?`<span class="calendar-hospital-duty" style="grid-column:2/7;grid-row:${lanes.length+2}">제주대병원 외래ㆍ진료</span>`:'';
+    html+=`<div class="calendar-week" style="--calendar-work-row:${lanes.length+2}">${cells}${bands}${workCells}${duty}</div>`;
   }
   $('#calendar').innerHTML = html;
   $('#calendar').dataset.doctorView=scheduleDoctor?'single':scheduleDoctor===''?'all':'default';

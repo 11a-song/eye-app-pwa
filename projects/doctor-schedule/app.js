@@ -11,6 +11,11 @@ function safeContentUrl(value){
   if(/^assets\/[\w./-]+$/.test(value||'')&&!value.includes('..'))return value;
   try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password?url.href:'';}catch{return '';}
 }
+function doctorPhotoUrl(doctor){
+  const profile=scheduleData.aboutProfiles?.find(row=>String(row.doctor_id)===String(doctor?.id)&&row.is_visible!==false);
+  const original=safeContentUrl(profile?.profile_photo_url)||safeContentUrl(doctor?.photoUrl);
+  return safeContentUrl(window.ClinicDoctorPhotoAssets?.[original])||original||'assets/doctor-placeholder.svg';
+}
 let calendarMonth=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}));
 function scheduleMonthAllowed(date,reference=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}))){
   const offset=date.getFullYear()*12+date.getMonth()-reference.getFullYear()*12-reference.getMonth();
@@ -111,7 +116,7 @@ function openDoctorBio(id){
   const doctor=scheduleData.doctors.find(row=>String(row.id)===String(id));if(!doctor)return;
   const profile=scheduleData.aboutProfiles?.find(row=>String(row.doctor_id)===String(id)&&row.is_visible!==false);
   $('#doctor-bio-name').textContent=doctor.name.replace(/\s*원장\s*$/,'').trim();
-  $('#doctor-bio-photo').src=safeContentUrl(profile?.profile_photo_url)||safeContentUrl(doctor.photoUrl)||'assets/doctor-placeholder.svg';
+  $('#doctor-bio-photo').src=doctorPhotoUrl(doctor);
   $('#doctor-bio-photo').alt=doctor.name+' 사진';
   renderWeeklyTimetables(String(doctor.id));
   const career=Array.isArray(profile?.career)?profile.career.filter(line=>typeof line==='string'&&line.trim()):[];
