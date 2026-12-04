@@ -48,8 +48,10 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   context.window.scrollY=200;node('.schedule-calendar-top').getBoundingClientRect=()=>({top:60});
   node('.schedule-calendar-surface').getBoundingClientRect=()=>({top:300,bottom:1200});windowEvents.scroll();
   assert.equal(context.document.documentElement.dataset.calendarPinned,'true');assert.equal(node('#sheet-prompt').hidden,true,'sticky heading does not show the current-month hint on another month');
+  assert.equal(node('.schedule-brand-header').inert,true,'calendar sticky mode hides and disables the brand header');
   node('.schedule-calendar-top').getBoundingClientRect=()=>({top:300});windowEvents.scroll();
   assert.equal(node('#sheet-prompt').hidden,true,'hint hides again outside the sticky state');
+  assert.equal(node('.schedule-brand-header').inert,false,'brand header returns outside calendar sticky mode');
   delete node('.schedule-calendar-top').getBoundingClientRect;delete node('.schedule-calendar-surface').getBoundingClientRect;context.window.scrollY=0;
   assert.ok(node('#main').innerHTML.indexOf('id="sheet-prompt"')>node('#main').innerHTML.indexOf('schedule-install-footer'),'date hint is a floating banner outside the month heading');
   assert.ok(!node('#main').innerHTML.includes('id="doctor-timetables"'),'monthly accordion no longer contains regular timetables');
@@ -65,12 +67,19 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   assert.match(node('#today-clinic-doctors').innerHTML,/data-doctor-bio="1"/,'doctor without clinic hours still has a today card');
   assert.match(node('#today-clinic-doctors').innerHTML,/<span>휴진<\/span>/,'doctor without a clinic entry is marked closed');
   assert.match(node('#today-clinic-doctors').innerHTML,/data-closed="true"/,'closed doctors receive the gray-card style');
+  vm.runInContext("{const doctor=scheduleData.doctors[0],name=doctor.name;doctor.name='정진호 원장';renderTodaySchedule(new Date(2030,5,11));doctor.name=name;}",context);
+  assert.match(node('#today-clinic-doctors').innerHTML,/제대병원 외래ㆍ수술/,'Jung closed card shows university hospital duty text');
+  assert.match(node('#today-clinic-doctors').innerHTML,/data-closed="true"/,'Jung duty card remains gray');
   vm.runInContext('renderTodaySchedule(new Date(2030,5,9))',context);
-  assert.equal(node('#today-clinic-doctors').hidden,true,'all-closed Sunday hides every doctor card');
+  assert.equal(node('#today-clinic-doctors').hidden,false,'Sunday card area remains in the page layout');
+  assert.equal(node('#today-clinic-doctors').dataset.closedDay,'true','Sunday hides cards visually while reserving their height');
+  assert.equal(node('#today-clinic-doctors').inert,true,'hidden Sunday cards cannot receive keyboard focus');
+  assert.match(node('#today-clinic-doctors').innerHTML,/today-clinic-doctor/,'Sunday retains the same card layout for height reservation');
   assert.equal(node('#today-clinic-hours').textContent,'일요일 휴진');
   assert.equal(node('#today-clinic-hours').dataset.sundayClosed,'true','Sunday closure receives the larger red type');
   vm.runInContext('renderTodaySchedule(new Date(2030,5,10))',context);
   assert.equal(node('#today-clinic-doctors').hidden,false,'cards return on the next clinic day');
+  assert.equal(node('#today-clinic-doctors').dataset.closedDay,'false');assert.equal(node('#today-clinic-doctors').inert,false);
   assert.ok(!node('#doctor-timetables').innerHTML.includes('data-doctor-bio'),'regular timetable no longer has biography buttons');
   node('.schedule-calendar-surface').getBoundingClientRect=()=>({top:900,bottom:1500});windowEvents.scroll();
   assert.equal(node('.schedule-bottom-sheet').hidden,true,'sheet hides before the calendar enters the viewport');
@@ -105,8 +114,8 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   node('.schedule-month-heading').offsetHeight=100;node('#calendar-weekdays').offsetHeight=20;
   node('.schedule-calendar-surface').getBoundingClientRect=()=>({top:300,bottom:1200});
   node('#monthly-schedule').getBoundingClientRect=()=>({top:-500,bottom:1200});
-  click({scheduleMonth:'1'});assert.equal(monthScroll.top,332,'month tab resets to the calendar section start including the hint and doctor controls');
-  click({scheduleMonth:'1'});assert.equal(monthScroll.top,332,'pressing the selected month also returns to its start');
+  click({scheduleMonth:'1'});assert.equal(monthScroll.top,400,'month tab resets to the calendar section start including the hint and doctor controls');
+  click({scheduleMonth:'1'});assert.equal(monthScroll.top,400,'pressing the selected month also returns to its start');
   node('.today-clinic').getBoundingClientRect=()=>({top:-650,bottom:200});
   click({clinicOffset:'1'});assert.equal(monthScroll.top,182,'day tab returns to the date section start');
   click({clinicOffset:'0'});delete node('.today-clinic').getBoundingClientRect;delete node('#monthly-schedule').getBoundingClientRect;
@@ -183,6 +192,9 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
     assert.match(vm.runInContext("calendarWorkMarker(selectedSchedule('2030-06-10','1',true).entries[0],'2030-06-10',true)",context),/dot-surgery[^]*<span>수술<\/span>/);
   }
   savedRule.am_period='surgery';savedRule.pm_period='surgery';vm.runInContext('calendar()',context);
+  vm.runInContext('renderTodaySchedule(new Date(2030,5,10))',context);
+  assert.match(node('#today-clinic-doctors').innerHTML,/data-closed="true"/,'surgery-only doctor card is gray');
+  assert.equal(vm.runInContext("todayClinicRank({label:'수술'})<todayClinicRank(null)",context),true,'surgery-only cards precede closed cards');
   assert.equal((node('#doctor-timetables').innerHTML.match(/class="timetable-surgery"/g)||[]).length,2,'both half-day timetable cells show surgery');
   assert.match(vm.runInContext("calendarWorkMarker({doctorId:'1',period:'surgery',amPeriod:'surgery',pmPeriod:'surgery'},'2030-06-10',false)",context),/class="schedule-work-dot dot-surgery" aria-hidden="true"><\/i><span>\(수술\)[^<]+<\/span>/,'all doctors view shows surgery text followed by the doctor name');
   assert.match(vm.runInContext("calendarWorkMarker({doctorId:'1',period:'surgery',amPeriod:'surgery',pmPeriod:'surgery'},'2030-06-10',true)",context),/class="schedule-work-dot dot-surgery" aria-hidden="true"><\/i><span>수술<\/span>/,'individual doctor view shows only surgery below the outlined dot');

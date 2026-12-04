@@ -43,7 +43,7 @@ function updateCompactHeader(){
   const topRect=top.getBoundingClientRect?.(),pinned=!logoOnly&&scrolled>0&&!!topRect&&topRect.top<=(brand.offsetHeight||60)+1;
   root.dataset.calendarPinned=String(pinned);
   root.dataset.logoOnlyHeader=String(logoOnly);top.inert=logoOnly;
-  brand.inert=false;$('.schedule-calendar-top .calendar-head').inert=logoOnly;
+  brand.inert=pinned;$('.schedule-calendar-top .calendar-head').inert=logoOnly;
   root.dataset.compactHeader='false';top.style.removeProperty('--compact-reserve');
 }
 function setScheduleSheet(open){
@@ -102,7 +102,7 @@ function selectScheduleMonth(offset){
 function scrollSectionStart(selector){
   const align=()=>{
     const bounds=$(selector)?.getBoundingClientRect?.();
-    if(bounds){const offset=($('.schedule-brand-header').offsetHeight||60)+8;window.scrollTo?.({top:Math.max(0,(window.scrollY||0)+bounds.top-offset),behavior:'instant'});}
+    if(bounds){const offset=selector==='#monthly-schedule'?0:($('.schedule-brand-header').offsetHeight||60)+8;window.scrollTo?.({top:Math.max(0,(window.scrollY||0)+bounds.top-offset),behavior:'instant'});}
     updateCompactHeader();
   };
   if(window.requestAnimationFrame)window.requestAnimationFrame(align);else align();

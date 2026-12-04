@@ -68,4 +68,6 @@ html[data-theme=dark] .schedule-calendar-top .weekday:last-child{color:#78aaff}
 .schedule-calendar-surface{position:relative}
 @media(max-width:360px){.calendar-day-caption small{font-size:9px}.calendar-doctor-filters .doctor-filter{padding-inline:1px}}
 html[data-logo-only-header=true] .schedule-calendar-top{visibility:hidden;pointer-events:none}
+html[data-calendar-pinned=true] .schedule-brand-header{visibility:hidden;pointer-events:none}
+html[data-calendar-pinned=true] .schedule-calendar-top{top:0;padding-top:env(safe-area-inset-top)}
 html[data-theme=dark] .schedule-month-heading,html[data-theme=dark] .schedule-calendar-top .calendar-weekdays{background:#151e2c}

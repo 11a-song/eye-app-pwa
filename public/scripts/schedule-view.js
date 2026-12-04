@@ -36,7 +36,7 @@ function renderTodaySchedule(date=clinicDayDate()){
   const [start,end]=defaults[kind];
   $('#today-clinic-hours').textContent=scheduleState!=='ready'?'진료시간 확인 중':date.getDay()===0&&!holiday?'일요일 휴진':`진료시간 ${formatClinicTime(valid(stored?.start_time)?stored.start_time:start)} ~ ${formatClinicTime(valid(stored?.end_time)?stored.end_time:end)}`;
   const root=$('#today-clinic-doctors');
-  root.hidden=false;$('#today-clinic-hours').dataset.sundayClosed='false';
+  root.hidden=false;root.dataset.closedDay='false';root.inert=false;root.setAttribute('aria-hidden','false');$('#today-clinic-hours').dataset.sundayClosed='false';
   if(scheduleState!=='ready'){root.innerHTML=`<p class="today-clinic-message">${scheduleState==='error'?'진료 일정을 불러오지 못했습니다.':'오늘의 진료 일정을 불러오는 중입니다.'}</p>`;return;}
   const key=scheduleDateKey(date),entries=selectedSchedule(key,'',true).entries;
   const cards=orderedScheduleDoctors().filter(doctor=>window.ClinicSchedule.activeOn(doctor,key)).map(doctor=>{
@@ -44,16 +44,15 @@ function renderTodaySchedule(date=clinicDayDate()){
     return {doctor,work};
   }).sort((a,b)=>todayClinicRank(a.work)-todayClinicRank(b.work));
   if(date.getDay()===0&&cards.length>0&&cards.every(card=>!card.work)){
-    root.innerHTML='';root.hidden=true;
+    root.dataset.closedDay='true';root.inert=true;root.setAttribute('aria-hidden','true');
     $('#today-clinic-hours').textContent='일요일 휴진';
     $('#today-clinic-hours').dataset.sundayClosed='true';
-    return;
   }
   if(date.getDay()===0&&cards.some(card=>card.work))$('#today-clinic-hours').textContent=`진료시간 ${formatClinicTime(valid(stored?.start_time)?stored.start_time:start)} ~ ${formatClinicTime(valid(stored?.end_time)?stored.end_time:end)}`;
   const html=cards.map(({doctor,work})=>{
-    const name=(doctor?.name||'의료진').replace(/\s*원장\s*$/,'');
-    const period=!work?'휴진':work.label==='수술'?'수술':work.label==='종일'?`종일진료(~${work.hours.endsWith('17:00')?'5':'7'}시)`:work.label+'진료';
-    return `<article class="today-clinic-doctor" data-closed="${!work}" style="--doctor-color:${doctorColor(doctor)}"><img src="${escapeHtml(safeContentUrl(doctor?.photoUrl)||'assets/doctor-placeholder.svg')}" alt="" width="68" height="68"><div class="today-clinic-name"><small>안과전문의</small><strong>${escapeHtml(name)}</strong></div><button type="button" class="timetable-bio-button" data-doctor-bio="${escapeHtml(doctor.id)}" aria-label="${escapeHtml(name)} 원장 약력 자세히">자세히</button><span>${period}</span></article>`;
+    const name=(doctor?.name||'의료진').replace(/\s*원장\s*$/,'').trim(),hospitalDuty=!work&&name==='정진호';
+    const period=!work?(hospitalDuty?'제대병원 외래ㆍ수술':'휴진'):work.label==='수술'?'수술':work.label==='종일'?`종일진료(~${work.hours.endsWith('17:00')?'5':'7'}시)`:work.label+'진료';
+    return `<article class="today-clinic-doctor" data-closed="${!work||work.label==='수술'}" style="--doctor-color:${doctorColor(doctor)}"><img src="${escapeHtml(safeContentUrl(doctor?.photoUrl)||'assets/doctor-placeholder.svg')}" alt="" width="68" height="68"><div class="today-clinic-name"><small>안과전문의</small><strong>${escapeHtml(name)}</strong></div><button type="button" class="timetable-bio-button" data-doctor-bio="${escapeHtml(doctor.id)}" aria-label="${escapeHtml(name)} 원장 약력 자세히">자세히</button><span${hospitalDuty?' class="hospital-duty"':''}>${period}</span></article>`;
   }).join('')||'<p class="today-clinic-message">오늘은 등록된 진료 일정이 없습니다.</p>';
   if(root.innerHTML!==html)root.innerHTML=html;
 }

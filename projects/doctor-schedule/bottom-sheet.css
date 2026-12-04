@@ -13,18 +13,20 @@
 .today-clinic-heading{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:18px;text-align:center}
 .today-clinic h2{display:block;flex:0 0 auto;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:#2b55ed;font-size:18px;font-weight:700;line-height:1.5}
 .today-clinic-date-copy{min-width:0}
-#today-clinic-hours{margin:3px 0 0;font-size:calc(12px + 2pt);font-weight:400;line-height:1.5;color:var(--muted)}
+#today-clinic-hours{min-height:27px;margin:3px 0 0;font-size:calc(12px + 2pt);font-weight:400;line-height:1.5;color:var(--muted)}
 #today-clinic-hours[data-sunday-closed=true]{font-size:18px;color:#eb384f}
 @media(max-width:360px){.today-clinic-heading{gap:8px}.today-clinic h2{font-size:16px}}
 #today-clinic-date{min-width:0;margin:0;color:var(--text);font-size:clamp(18px,4.8vw,24px);font-weight:700;line-height:1.5;letter-spacing:-.6px;white-space:nowrap}
 #today-clinic-doctors{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:8px 1px 18px}
 #today-clinic-doctors::-webkit-scrollbar{display:none}
+#today-clinic-doctors[data-closed-day=true]{visibility:hidden;pointer-events:none}
 .today-clinic-doctor{display:flex;flex:0 0 calc(40% - 8px);min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 4px;border:1px solid #d8dce2;border-radius:12px;background:#fff;box-shadow:0 4px 16px #152b4d12;scroll-snap-align:start;text-align:center}
 .today-clinic-doctor img{width:min(68px,100%);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;border:1px solid var(--doctor-color);background:#fff}
 .today-clinic-doctor strong{display:block;font-size:18px;line-height:1.5}
 .today-clinic-name small{display:block;font-size:11px;font-weight:400;color:var(--muted);line-height:1.5;white-space:nowrap}
 .today-clinic-doctor .timetable-bio-button{margin-top:0}
 .today-clinic-doctor span{display:block;font-size:14px;color:var(--text);line-height:1.5;white-space:nowrap;letter-spacing:-.4px}
+.today-clinic-doctor .hospital-duty{max-width:100%;white-space:normal;word-break:keep-all}
 html[data-theme=dark] .today-clinic-doctor{background:#1c2839;border-color:#536177}
 .today-clinic-doctor[data-closed=true]{background:#f2f3f6}
 html[data-theme=dark] .today-clinic-doctor[data-closed=true]{background:#303a49}
