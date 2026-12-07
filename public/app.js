@@ -102,7 +102,6 @@ function selectScheduleMonth(offset){
   if(!Number.isInteger(offset)||offset<0||offset>1)return;
   const now=clinicDayDate(0);calendarMonth=new Date(now.getFullYear(),now.getMonth()+offset,1);
   selectedDate=new Date(calendarMonth);hasSelectedDay=false;setScheduleSheet(false);$('#schedule-sheet-body').scrollTop=0;calendar();
-  scrollSectionStart('#monthly-schedule');
 }
 function scrollSectionStart(selector){
   const align=()=>{

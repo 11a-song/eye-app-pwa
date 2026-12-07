@@ -35,6 +35,12 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   assert.equal(context.window.ClinicSchedule.closuresOn(leeData,'2026-11-30').length,0,'Lee closure is also excluded before the start date');
   assert.equal(context.window.ClinicSchedule.closuresOn(leeData,'2026-12-01').length,1,'Lee December closure remains visible');
   await flush();assert.equal(vm.runInContext('scheduleState',context),'ready');
+  assert.equal(node('[data-clinic-offset="0"]').textContent,'오늘');
+  assert.match(node('[data-clinic-offset="1"]').textContent,/^\d{1,2}월 \d{1,2}일$/,'tomorrow tab uses a month/day date');
+  assert.match(node('[data-clinic-offset="2"]').textContent,/^\d{1,2}월 \d{1,2}일$/,'day-after-tomorrow tab uses a month/day date');
+  assert.match(node('[data-schedule-month="0"]').textContent,/^\d{4}년 \d{1,2}월$/,'current-month tab shows the year and month');
+  assert.equal(node('[data-schedule-month="1"]').textContent,vm.runInContext('scheduleMonthTabLabel(1)',context),'next-month label follows the actual calendar month');
+  assert.match(node('#main').innerHTML,/<div class="clinic-hours-tabbar"><h2 id="clinic-hours-heading"/,'clinic hours heading uses the matching tab bar');
   assert.equal(queries.length,6);assert.ok(queries.every(query=>query.url.startsWith('https://issyhftzmzpudoeidoum.supabase.co/rest/v1/')));
   assert.equal(new URL(queries.find(query=>query.url.includes('doctor_about_profiles')).url).searchParams.get('order'),'doctor_id.asc','profiles use their actual primary key');
   assert.ok(!node('#main').innerHTML.includes('eye-tip-banner'));assert.ok(node('#main').innerHTML.includes('id="pull-refresh"'),'pull refresh indicator remains available');
@@ -115,10 +121,11 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   node('.schedule-month-heading').offsetHeight=100;node('#calendar-weekdays').offsetHeight=20;
   node('.schedule-calendar-surface').getBoundingClientRect=()=>({top:300,bottom:1200});
   node('#monthly-schedule').getBoundingClientRect=()=>({top:-500,bottom:1200});
-  click({scheduleMonth:'1'});assert.equal(monthScroll.top,400,'month tab resets to the calendar section start including the hint and doctor controls');
-  click({scheduleMonth:'1'});assert.equal(monthScroll.top,400,'pressing the selected month also returns to its start');
+  click({scheduleMonth:'1'});assert.equal(monthScroll,undefined,'month tab changes content without moving the page');
+  click({scheduleMonth:'1'});assert.equal(monthScroll,undefined,'pressing the selected month does not move the page');
   node('.today-clinic').getBoundingClientRect=()=>({top:-650,bottom:200});
-  click({clinicOffset:'1'});assert.equal(monthScroll.top,182,'day tab returns to the date section start');
+  click({clinicOffset:'1'});assert.equal(monthScroll,undefined,'day tab changes content without moving the page');
+  assert.equal(context.window.scrollY,900,'tab selection preserves the current page position');
   click({clinicOffset:'0'});delete node('.today-clinic').getBoundingClientRect;delete node('#monthly-schedule').getBoundingClientRect;
   delete context.window.scrollTo;context.window.scrollY=0;delete node('.schedule-month-heading').offsetHeight;delete node('#calendar-weekdays').offsetHeight;delete node('.schedule-calendar-surface').getBoundingClientRect;
   const stickyMarkup=node('#main').innerHTML.split('<div class="schedule-calendar-top">')[1].split('<section class="schedule-calendar-card">')[0];
