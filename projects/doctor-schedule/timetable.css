@@ -54,7 +54,7 @@
 .timetable-end-time{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap}
 .doctor-timetable .timetable-surgery{display:inline-flex;align-items:center;justify-content:center;padding:2px 4px;border:1px solid var(--doctor-color);border-radius:4px;background:#fff;font-size:10px;font-weight:400;line-height:1.2;color:var(--doctor-color);white-space:nowrap}
 .schedule-view .period-tag.afternoon-tag{border-color:#87ba9c;color:#258154}
-.timetable-weeks,.timetable-notice{font-size:14px;color:#7b808b;margin:8px 0 0;line-height:1.6}
+.timetable-weeks,.timetable-notice{font-size:14px;color:#7b808b;margin:8px 0 0;line-height:1.6;text-align:right}
 .timetable-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 @media(max-width:360px){.doctor-timetable{padding-left:10px;padding-right:12px}}
 @media(max-width:390px){.doctor-timetable{grid-template-columns:60px minmax(0,1fr);gap:6px}.timetable-doctor img{width:46px;height:46px}.timetable-doctor h3{font-size:18px}.doctor-timetable th:first-child{width:32px}.doctor-timetable table{font-size:13px}.doctor-timetable .timetable-end-time{font-size:13px}.doctor-timetable .timetable-surgery{font-size:9px;padding:2px 3px}.calendar-work-label{gap:2px;font-size:9px}.schedule-work-dot{width:8px;height:8px}}

@@ -115,6 +115,9 @@ function openDoctorBio(id){
   const doctor=scheduleData.doctors.find(row=>String(row.id)===String(id));if(!doctor)return;
   const profile=scheduleData.aboutProfiles?.find(row=>String(row.doctor_id)===String(id)&&row.is_visible!==false);
   $('#doctor-bio-name').textContent=doctor.name.replace(/\s*원장\s*$/,'').trim();
+  const specialties=Array.isArray(profile?.specialties)?profile.specialties.filter(value=>typeof value==='string'&&value.trim()):[];
+  $('#doctor-bio-specialties').innerHTML=specialties.map(value=>`<span class="doctor-specialty">${escapeHtml(value.trim())}</span>`).join('');
+  $('#doctor-bio-specialties').hidden=specialties.length===0;
   $('#doctor-bio-photo').src=doctorPhotoUrl(doctor);
   $('#doctor-bio-photo').alt=doctor.name+' 사진';
   renderWeeklyTimetables(String(doctor.id));

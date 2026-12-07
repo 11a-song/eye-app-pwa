@@ -8,7 +8,7 @@ let scrollCalls=0,lastScrollSelector=null;
 function node(selector){if(!nodes.has(selector))nodes.set(selector,{innerHTML:'',textContent:'',href:'',dataset:{},attrs:{},style:{setProperty(){},removeProperty(){}},setAttribute(key,value){this.attrs[key]=value;},querySelector:node,scrollIntoView(){scrollCalls++;lastScrollSelector=selector;},focus(){},showModal(){this.open=true;},close(){this.open=false;}});return nodes.get(selector);}
 let failed=false,interval,closures=[];
 const raw={doctors:[{id:1,name:'테스트 <원장>',color:'#2d83f5'}],doctor_weekly_schedules:[{id:1,doctor_id:1,weekday:1,period:'full',end_time:'19:00',saturday_weeks:'all'}],doctor_date_schedules:[],clinic_hours:[{id:'weekday',start_time:'08:30',end_time:'17:00'}]};
-raw.doctor_about_profiles=[{doctor_id:1,career:['전문의 약력','<script>unsafe</script>'],activities:['학회 정회원','<img src=x>'],profile_photo_url:'javascript:alert(1)',is_visible:true}];
+raw.doctor_about_profiles=[{doctor_id:1,career:['전문의 약력','<script>unsafe</script>'],activities:['학회 정회원','<img src=x>'],specialties:['시력교정','<img src=x>',' '],profile_photo_url:'javascript:alert(1)',is_visible:true}];
 const context=vm.createContext({URL,URLSearchParams,AbortSignal,Date,Intl,console,
   document:{visibilityState:'visible',documentElement:{dataset:{}},querySelector:node,addEventListener:(name,fn)=>handlers[name]=fn},
   window:{localStorage:{getItem:key=>themeStorage.get(key)||null,setItem:(key,value)=>themeStorage.set(key,value)},addEventListener:(name,fn)=>windowEvents[name]=fn,setInterval:fn=>interval=fn,matchMedia:()=>({matches:true})},
@@ -144,9 +144,12 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   assert.ok(!node('#doctor-timetables').innerHTML.includes('timetable-show-all'),'popup only shows the selected doctor');
   assert.ok(read('index.html').indexOf('id="doctor-timetables"')<read('index.html').indexOf('<h3>약력</h3>'),'popup timetable precedes career content');
   assert.match(node('#doctor-bio-activities').innerHTML,/학회 정회원/);assert.match(node('#doctor-bio-activities').innerHTML,/&lt;img src=x&gt;/);assert.ok(!node('#doctor-bio-activities').innerHTML.includes('<img'),'activities are escaped text');
+  assert.match(node('#doctor-bio-specialties').innerHTML,/class="doctor-specialty">시력교정<\/span>/,'admin specialties appear below the doctor name as pills');
+  assert.match(node('#doctor-bio-specialties').innerHTML,/&lt;img src=x&gt;/);assert.ok(!node('#doctor-bio-specialties').innerHTML.includes('<img'));
   click({bioClose:true});assert.equal(node('#doctor-bio').open,false);
   vm.runInContext('scheduleData.aboutProfiles[0].is_visible=false',context);click({doctorBio:'1'});assert.ok(!node('#doctor-bio-content').innerHTML.includes('전문의 약력'),'hidden career is not shown');click({bioClose:true});vm.runInContext('scheduleData.aboutProfiles[0].is_visible=true',context);
   assert.ok(!node('#doctor-bio-activities').innerHTML.includes('학회 정회원'),'hidden activities are not shown');
+  assert.equal(node('#doctor-bio-specialties').hidden,true,'hidden profile specialties are not exposed');
   assert.equal(vm.runInContext('scheduleDoctor',context),'','initial view selects all doctors');assert.ok(node('#calendar').innerHTML.includes('calendar-work-label'));assert.equal(node('#doctor-timetables').hidden,false);
   const originalDoctors=vm.runInContext('scheduleData.doctors',context);
   context.orderedDoctors=['이정진','최한솔','심종우','이택관','정진호'].map((name,index)=>({id:String(index+10),name,color:'#2d83f5',weekdays:[],weeklySchedules:[]}));

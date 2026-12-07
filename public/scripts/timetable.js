@@ -44,7 +44,7 @@ function renderWeeklyTimetables(doctorId){
       return `<td>${content}</td>`;
     }).join('')}</tr>`;
     const saturday=rules.find(rule=>Number(rule.weekday)===6),weeks={first_third:'첫째·셋째',second_fourth:'둘째·넷째'}[saturday?.saturday_weeks];
-    const notice=name==='정진호'?'<p class="timetable-weeks">월~금 제주대학교병원 외래ㆍ수술</p>':'';
-    return `<article class="doctor-timetable" style="--doctor-color:${doctorColor(doctor)}"><div class="timetable-doctor"><img src="${escapeHtml(photo)}" alt="" loading="lazy"><div><small>안과전문의</small><h3>${escapeHtml(name)}</h3></div></div><div class="timetable-scroll" tabindex="0" role="region" aria-label="${escapeHtml(name)} 원장 정기 진료시간표"><table><caption class="timetable-sr-only">${escapeHtml(name)} 원장 정기 진료시간표</caption><thead><tr><th scope="col"><span class="timetable-sr-only">진료 구분</span></th>${names.map(day=>`<th scope="col">${day}</th>`).join('')}</tr></thead><tbody>${row('am')}${row('pm')}</tbody></table>${notice}${weeks?`<p class="timetable-weeks">토요일은 ${weeks} 주 진료</p>`:''}</div></article>`;
+    const notice=name==='정진호'?'<p class="timetable-weeks">* 월~금 제주대학교병원 외래ㆍ수술</p>':'';
+    return `<article class="doctor-timetable" style="--doctor-color:${doctorColor(doctor)}"><div class="timetable-doctor"><img src="${escapeHtml(photo)}" alt="" loading="lazy"><div><small>안과전문의</small><h3>${escapeHtml(name)}</h3></div></div><div class="timetable-scroll" tabindex="0" role="region" aria-label="${escapeHtml(name)} 원장 정기 진료시간표"><table><caption class="timetable-sr-only">${escapeHtml(name)} 원장 정기 진료시간표</caption><thead><tr><th scope="col"><span class="timetable-sr-only">진료 구분</span></th>${names.map(day=>`<th scope="col">${day}</th>`).join('')}</tr></thead><tbody>${row('am')}${row('pm')}</tbody></table>${notice}${weeks?`<p class="timetable-weeks">* 토요일은 ${weeks} 주 진료</p>`:''}</div></article>`;
   }).join('');
 }
