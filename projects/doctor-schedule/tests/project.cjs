@@ -36,8 +36,8 @@ const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediat
   assert.equal(context.window.ClinicSchedule.closuresOn(leeData,'2026-12-01').length,1,'Lee December closure remains visible');
   await flush();assert.equal(vm.runInContext('scheduleState',context),'ready');
   assert.equal(node('[data-clinic-offset="0"]').textContent,'오늘');
-  assert.match(node('[data-clinic-offset="1"]').textContent,/^\d{1,2}월 \d{1,2}일$/,'tomorrow tab uses a month/day date');
-  assert.match(node('[data-clinic-offset="2"]').textContent,/^\d{1,2}월 \d{1,2}일$/,'day-after-tomorrow tab uses a month/day date');
+  assert.match(node('[data-clinic-offset="1"]').textContent,/^\d{1,2}월 \d{1,2}일\([일월화수목금토]\)$/,'tomorrow tab uses month/day and weekday');
+  assert.match(node('[data-clinic-offset="2"]').textContent,/^\d{1,2}월 \d{1,2}일\([일월화수목금토]\)$/,'day-after-tomorrow tab uses month/day and weekday');
   assert.match(node('[data-schedule-month="0"]').textContent,/^\d{4}년 \d{1,2}월$/,'current-month tab shows the year and month');
   assert.equal(node('[data-schedule-month="1"]').textContent,vm.runInContext('scheduleMonthTabLabel(1)',context),'next-month label follows the actual calendar month');
   assert.match(node('#main').innerHTML,/<div class="clinic-hours-tabbar"><h2 id="clinic-hours-heading"/,'clinic hours heading uses the matching tab bar');

@@ -17,7 +17,9 @@
 #today-clinic-hours[data-sunday-closed=true]{font-size:18px;color:#eb384f}
 @media(max-width:360px){.today-clinic-heading{gap:8px}.today-clinic h2{font-size:16px}}
 #today-clinic-date{min-width:0;margin:0;color:var(--text);font-size:clamp(18px,4.8vw,24px);font-weight:700;line-height:1.5;letter-spacing:-.6px;white-space:nowrap}
-#today-clinic-doctors{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:8px 1px 18px}
+#today-clinic-doctors{display:flex;gap:10px;margin-inline:-24px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:0;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:8px 0 18px 24px}
+#today-clinic-doctors>.today-clinic-doctor:first-child{scroll-margin-inline-start:24px}
+@media(max-width:360px){#today-clinic-doctors{margin-inline:-18px;padding-left:18px}#today-clinic-doctors>.today-clinic-doctor:first-child{scroll-margin-inline-start:18px}}
 #today-clinic-doctors::-webkit-scrollbar{display:none}
 #today-clinic-doctors[data-closed-day=true]{visibility:hidden;pointer-events:none}
 .today-clinic-doctor{display:flex;flex:0 0 calc(40% - 8px);min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 4px;border:1px solid #d8dce2;border-radius:12px;background:#fff;box-shadow:0 4px 16px #152b4d12;scroll-snap-align:start;text-align:center}

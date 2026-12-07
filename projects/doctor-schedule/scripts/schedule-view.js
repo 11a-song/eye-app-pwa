@@ -7,7 +7,7 @@ function todayClinicRank(work){
   return work.label==='오전'?2:work.label==='오후'?3:4;
 }
 function clinicDayDate(offset=todayDayOffset){const date=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}));date.setDate(date.getDate()+offset);return date;}
-function clinicDateTabLabel(offset){const date=clinicDayDate(offset);return offset===0?'오늘':`${date.getMonth()+1}월 ${date.getDate()}일`;}
+function clinicDateTabLabel(offset){const date=clinicDayDate(offset);return offset===0?'오늘':`${date.getMonth()+1}월 ${date.getDate()}일(${['일','월','화','수','목','금','토'][date.getDay()]})`;}
 function scheduleMonthTabLabel(offset){const now=clinicDayDate(0),date=new Date(now.getFullYear(),now.getMonth()+offset,1);return `${date.getFullYear()}년 ${date.getMonth()+1}월`;}
 function selectClinicDay(offset){
   if(!Number.isInteger(offset)||offset<0||offset>2)return;
