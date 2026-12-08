@@ -4,7 +4,8 @@ function orderedScheduleDoctors(){
   return scheduleData.doctors.slice().sort((a,b)=>rank(a)-rank(b)||Number(a.id)-Number(b.id));
 }
 function scheduleMarker(doctor,kind,label,description){
-  return `<span class="calendar-work-label" style="--doctor-color:${doctorColor(doctor)}" role="img" aria-label="${escapeHtml(description)}" title="${escapeHtml(description)}"><i class="schedule-work-dot dot-${kind}" aria-hidden="true"></i>${label?`<span>${escapeHtml(label)}</span>`:''}</span>`;
+  const labelHtml=label==='오전진료'||label==='오후진료'?`${escapeHtml(label.slice(0,2))}<br class="calendar-period-break">진료`:escapeHtml(label);
+  return `<span class="calendar-work-label" style="--doctor-color:${doctorColor(doctor)}" role="img" aria-label="${escapeHtml(description)}" title="${escapeHtml(description)}"><i class="schedule-work-dot dot-${kind}" aria-hidden="true"></i>${label?`<span>${labelHtml}</span>`:''}</span>`;
 }
 function calendarWorkMarker(entry,date,showTime){
   if(!window.ClinicSchedule.hasClinic(entry)&&window.ClinicSchedule.hasSurgery(entry)){

@@ -58,3 +58,7 @@
 .timetable-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 @media(max-width:360px){.doctor-timetable{padding-left:10px;padding-right:12px}}
 @media(max-width:390px){.doctor-timetable{grid-template-columns:60px minmax(0,1fr);gap:6px}.timetable-doctor img{width:46px;height:46px}.timetable-doctor h3{font-size:calc((18px) * var(--user-font-scale,1))}.doctor-timetable th:first-child{width:32px}.doctor-timetable table{font-size:calc((13px) * var(--user-font-scale,1))}.doctor-timetable .timetable-end-time{font-size:calc((13px) * var(--user-font-scale,1))}.doctor-timetable .timetable-surgery{font-size:calc((9px) * var(--user-font-scale,1));padding:2px 3px}.calendar-work-label{gap:2px;font-size:calc((9px) * var(--user-font-scale,1))}.schedule-work-dot{width:8px;height:8px}}
+
+.calendar-period-break{display:none}
+html:is([data-text-size='110'],[data-text-size='120'],[data-text-size='130']) .calendar[data-doctor-view=single] .calendar-period-break{display:block}
+.calendar[data-doctor-view=single] .calendar-work-label>span{text-align:center}

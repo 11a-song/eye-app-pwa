@@ -1,8 +1,8 @@
 [hidden]{display:none!important}
 :root{color-scheme:only light}
 .today-clinic{padding:48px 0 40px;border-bottom:0}
-.clinic-day-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:20px;padding:4px;border:0;border-radius:8px;background:#f2f3f6}
-.clinic-day-tabs button{min-height:36px;padding:7px 8px;border:0;border-radius:6px;background:#f2f3f6;color:#404348;font-size:calc((calc(18px - 2pt)) * var(--user-font-scale,1));font-weight:500;line-height:1.4}
+.clinic-day-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:20px;padding:4px;border:0;border-radius:999px;background:#f2f3f6}
+.clinic-day-tabs button{min-height:36px;padding:7px 8px;border:0;border-radius:999px;background:#f2f3f6;color:#404348;font-size:calc((calc(18px - 2pt)) * var(--user-font-scale,1));font-weight:500;line-height:1.4}
 .clinic-day-tabs button[aria-selected=true]{background:#2b55ed;color:#fff;font-weight:600}
 .monthly-clinic-tabs{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}
 .doctor-bio-timetable{margin:20px 0 24px}
@@ -47,8 +47,8 @@ html[data-theme=dark] .today-clinic-doctor[data-closed=true]{background:#303a49}
 #monthly-schedule>summary{min-height:128px;padding:24px;border:0;border-radius:20px;background:#fff;color:var(--text)}
 html[data-theme=dark] #monthly-schedule>summary{background:#1c2839}
 #monthly-schedule .monthly-schedule-label{gap:18px;font-size:calc((22px) * var(--user-font-scale,1));line-height:1.5}
-.clinic-hours-tabbar{padding:4px;border-radius:8px;background:#f2f3f6}
-.schedule-hours-section .clinic-hours-title{display:flex;align-items:center;justify-content:center;gap:10px;min-height:36px;margin:0;padding:7px 8px;border:0;border-radius:6px;background:#2b55ed;color:#fff;font-size:calc((18px) * var(--user-font-scale,1));font-weight:600;line-height:1.4;text-align:center}
+.clinic-hours-tabbar{padding:4px;border-radius:999px;background:#f2f3f6}
+.schedule-hours-section .clinic-hours-title{display:flex;align-items:center;justify-content:center;gap:10px;min-height:36px;margin:0;padding:7px 8px;border:0;border-radius:999px;background:#2b55ed;color:#fff;font-size:calc((18px) * var(--user-font-scale,1));font-weight:600;line-height:1.4;text-align:center}
 html[data-theme=dark] .schedule-hours-section .clinic-hours-title{background:#2b55ed;color:#fff}
 .schedule-view .schedule-hours-section .schedule-hours-panel{margin-top:4.2px;padding-top:17.5px}
 .clinic-hours-title svg{flex:0 0 22px;width:22px;height:22px;color:#2b55ed}
@@ -84,7 +84,7 @@ html[data-theme=dark] .accordion-toggle-mark{color:#c7ced9}
 .schedule-view .schedule-bottom-sheet .schedule-time{font-size:calc((16px) * var(--user-font-scale,1))}
 .schedule-view .schedule-bottom-sheet .schedule-time>span{font-size:calc((12px) * var(--user-font-scale,1))}
 .schedule-view .schedule-bottom-sheet .schedule-entry .schedule-time>.schedule-time-label{display:inline-block;padding:0;border:0;border-radius:0;font-weight:500;color:#9299a4;line-height:1.4;white-space:nowrap}
-.schedule-view .schedule-bottom-sheet .schedule-time strong{font-weight:400}
+.schedule-view .schedule-bottom-sheet .schedule-time strong{font-weight:500}
 .schedule-view .schedule-bottom-sheet .period-tag{font-size:calc((11px) * var(--user-font-scale,1))}
 .schedule-view .schedule-bottom-sheet .schedule-time,.schedule-view .schedule-bottom-sheet .schedule-time strong,.schedule-view .schedule-bottom-sheet .schedule-entry .schedule-time>span,.schedule-view .schedule-bottom-sheet .schedule-entry .doctor-title{color:var(--text)}
 .schedule-view .schedule-bottom-sheet .schedule-entry .closure-time,.schedule-view .schedule-bottom-sheet .schedule-entry .closure-time strong{color:var(--text)}
@@ -123,7 +123,7 @@ html,body,.app-shell:has(.schedule-view),.schedule-view,.schedule-brand-header{b
 .schedule-logo-refresh{flex:1 1 auto}
 .schedule-brand-header .schedule-header-actions>.schedule-header-text-size{width:36px;min-width:36px;padding:6px;background:transparent;border:0;color:#9299a4}
 .schedule-header-text-size svg{width:23px;height:23px;stroke-width:1.5}
-.schedule-brand-header .schedule-header-actions>.schedule-header-contact{width:auto;min-height:36px;padding:6px 12px;border:1px solid #d8deea;border-radius:999px;background:#fff;color:#404348;white-space:nowrap}
+.schedule-brand-header .schedule-header-actions>.schedule-header-contact{width:auto;min-height:36px;padding:6px 12px;border:1px solid #d8deea;border-radius:999px;background:#f2f3f6;color:#404348;white-space:nowrap}
 html[data-theme=dark] .schedule-brand-header .schedule-header-actions>.schedule-header-contact{background:#1c2839;border-color:#536177;color:var(--text)}
 .text-size-popover{width:min(300px,calc(100% - 32px))}
 .text-size-controls{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -210,3 +210,21 @@ html[data-theme=dark] .schedule-view .schedule-bottom-sheet .schedule-entry+.sch
 html[data-theme=dark] .schedule-theme-toggle,html[data-theme=dark] .schedule-install-button{background:#1c2839;border-color:#789cff;color:#e5ebf5}
 html[data-theme=dark] .schedule-install-button{background:transparent;border:0}
 html[data-theme=dark] .clinic-contact-heading button{background:#354154}
+
+/* Selected tabs retain their pill shape with a softly recessed blue face. */
+.clinic-day-tabs button[aria-selected=true],.schedule-hours-section .clinic-hours-title{box-shadow:inset 0 2px 5px rgba(10,35,120,.32),inset 0 -1px 2px rgba(255,255,255,.2)}
+
+/* Closed doctors share a gray section extending to the bottom of the sheet. */
+.schedule-closed-section{background:#f2f3f6;margin:0 -20px;padding:0 20px 16px;border-top:1px solid #dde4ed}
+.schedule-bottom-sheet[data-expanded=true] .schedule-sheet-body:has(.schedule-closed-section){padding-bottom:0}
+.schedule-view .schedule-bottom-sheet .schedule-entry.schedule-entry-closed{background:transparent;border:0;border-radius:0;--closed-badge-width:calc((22px + 4pt) * var(--user-font-scale,1) + 18px);padding:14px 0 14px calc(66px + var(--closed-badge-width));margin:0}
+.schedule-bottom-sheet .schedule-entry-closed .schedule-portrait{left:calc(var(--closed-badge-width) - 2px)}
+.schedule-view .schedule-bottom-sheet .schedule-entry-closed .closed-tag{position:absolute;left:-6px;top:50%;transform:translateY(-50%);width:max-content;margin:0;padding:3px 8px;white-space:nowrap;text-align:center;box-sizing:border-box}
+.schedule-view .schedule-bottom-sheet .schedule-entry-closed+.schedule-entry-closed{border-top:1px solid #dde4ed}
+html[data-theme=dark] .schedule-closed-section{background:#303a49;border-color:#3b4a60}
+
+.schedule-view .schedule-bottom-sheet .schedule-entry-closed .schedule-doctor>strong{color:#50545b}
+
+.schedule-view .schedule-bottom-sheet .period-tag{border-radius:999px;padding:3px 8px;white-space:nowrap}
+
+.schedule-view .schedule-bottom-sheet .schedule-entry-closed .period-tag.closed-tag{background:transparent;border-color:#e65067;color:#e65067;font-size:calc((11px + 2pt) * var(--user-font-scale,1));font-weight:600}
