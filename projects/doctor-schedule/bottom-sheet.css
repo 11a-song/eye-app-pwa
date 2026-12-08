@@ -48,7 +48,7 @@ html[data-theme=dark] .today-clinic-doctor[data-closed=true]{background:#303a49}
 html[data-theme=dark] #monthly-schedule>summary{background:#1c2839}
 #monthly-schedule .monthly-schedule-label{gap:18px;font-size:22px;line-height:1.5}
 .clinic-hours-tabbar{padding:4px;border-radius:8px;background:#f2f3f6}
-.schedule-hours-section .clinic-hours-title{display:flex;align-items:center;justify-content:center;gap:10px;min-height:36px;margin:0;padding:7px 8px;border:0;border-radius:6px;background:#2b55ed;color:#fff;font-size:calc(18px - 2pt);font-weight:600;line-height:1.4;text-align:center}
+.schedule-hours-section .clinic-hours-title{display:flex;align-items:center;justify-content:center;gap:10px;min-height:36px;margin:0;padding:7px 8px;border:0;border-radius:6px;background:#2b55ed;color:#fff;font-size:18px;font-weight:600;line-height:1.4;text-align:center}
 html[data-theme=dark] .schedule-hours-section .clinic-hours-title{background:#2b55ed;color:#fff}
 .schedule-view .schedule-hours-section .schedule-hours-panel{margin-top:4.2px;padding-top:17.5px}
 .clinic-hours-title svg{flex:0 0 22px;width:22px;height:22px;color:#2b55ed}
