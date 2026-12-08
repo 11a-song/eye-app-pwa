@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <script src="scripts/theme.js"></script>
+  <script src="scripts/text-size.js"></script>
   <meta name="color-scheme" content="light">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -49,19 +50,20 @@
     <header class="schedule-brand-header" aria-label="연세제일안과 진료일정">
       <button type="button" class="schedule-logo-refresh" data-logo-refresh aria-label="연세제일안과 · 진료일정 새로고침"><img src="assets/logo.svg" alt="연세제일안과" width="160" height="36"></button>
       <nav class="schedule-header-actions" aria-label="예약 및 문의">
-        <button type="button" class="schedule-header-theme" data-toggle-theme aria-label="다크모드" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg></button>
-        <button type="button" popovertarget="clinic-booking">예약</button>
-        <button type="button" popovertarget="clinic-contact">문의</button>
+        <button type="button" class="schedule-header-text-size" popovertarget="text-size-panel" aria-label="글자 크기 조절" title="글자 크기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 18 5-13 5 13M4 13h6m4 5 4-10 4 10m-6-4h4"/></svg></button>
+        <button type="button" class="schedule-header-theme" data-toggle-theme aria-label="다크모드" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg></button>
+        <button type="button" class="schedule-header-contact" popovertarget="clinic-contact" aria-label="문의ㆍ예약">문의ㆍ예약</button>
       </nav>
     </header>
-    <div id="clinic-booking" class="clinic-contact-popover" popover>
-      <div class="clinic-contact-heading"><h2>예약하기</h2><button type="button" popovertarget="clinic-booking" popovertargetaction="hide" aria-label="예약 안내 닫기">×</button></div>
-      <a class="clinic-contact-button contact-naver" href="https://m.booking.naver.com/booking/13/bizes/1336750?theme=place&amp;lang=ko&amp;area=pll" target="_blank" rel="noopener noreferrer"><span class="contact-channel-icon contact-naver-icon" aria-hidden="true">N</span><span class="contact-button-copy"><strong>네이버 예약</strong><small>새 페이지에서 예약하기</small></span><span class="contact-button-arrow" aria-hidden="true">↗</span></a>
+    <div id="text-size-panel" class="clinic-contact-popover text-size-popover" popover>
+      <div class="clinic-contact-heading"><h2>글자 크기</h2><button type="button" popovertarget="text-size-panel" popovertargetaction="hide" aria-label="글자 크기 설정 닫기">×</button></div>
+      <div class="text-size-controls"><button type="button" data-text-size="minus" aria-label="글자 작게">가−</button><output id="text-size-value" aria-live="polite" aria-label="글자 크기">100%</output><button type="button" data-text-size="plus" aria-label="글자 크게">가+</button></div>
     </div>
     <div id="clinic-contact" class="clinic-contact-popover" popover>
-      <div class="clinic-contact-heading"><h2>문의하기</h2><button type="button" popovertarget="clinic-contact" popovertargetaction="hide" aria-label="문의 닫기">×</button></div>
+      <div class="clinic-contact-heading"><h2>예약 및 문의</h2><button type="button" popovertarget="clinic-contact" popovertargetaction="hide" aria-label="예약 및 문의 닫기">×</button></div>
       <a class="clinic-contact-button contact-phone" href="tel:0647272700"><span class="contact-channel-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 3 4 4-2 3a16 16 0 0 0 6 6l3-2 4 4-2 3C10 22 2 14 3 5Z"/></svg></span><span class="contact-button-copy"><strong>전화 문의</strong><small>064-727-2700</small></span><span class="contact-button-arrow" aria-hidden="true">↗</span></a>
       <a class="clinic-contact-button contact-kakao" href="https://pf.kakao.com/_mRjtn/chat" target="_blank" rel="noopener noreferrer"><span class="contact-channel-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11c0 5-5 8-10 7l-5 3 1-5C0 10 4 3 12 3c5 0 9 3 9 8Z"/></svg></span><span class="contact-button-copy"><strong>카카오톡 문의</strong><small>채팅으로 편하게 상담하기</small></span><span class="contact-button-arrow" aria-hidden="true">↗</span></a>
+      <a class="clinic-contact-button contact-naver" href="https://m.booking.naver.com/booking/13/bizes/1336750?theme=place&amp;lang=ko&amp;area=pll" target="_blank" rel="noopener noreferrer"><span class="contact-channel-icon contact-naver-icon" aria-hidden="true">N</span><span class="contact-button-copy"><strong>네이버 예약</strong><small>새 페이지에서 예약하기</small></span><span class="contact-button-arrow" aria-hidden="true">↗</span></a>
     </div>
     <main id="main" class="schedule-view" tabindex="-1"><p role="status">진료 일정을 준비하고 있습니다.</p></main>
   </div>

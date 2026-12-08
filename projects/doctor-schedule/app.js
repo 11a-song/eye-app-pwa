@@ -72,7 +72,7 @@ async function refreshSchedules({rotateTip=false}={}){
     if($('#doctor-bio').open)$('#doctor-bio').close();
     if($('#app-install-help')?.open)$('#app-install-help').close();
     $('#doctor-bio-name').textContent='';$('#doctor-bio-content').innerHTML='';$('#doctor-bio-activities').innerHTML='';$('#doctor-bio-photo').src='assets/doctor-placeholder.svg';
-    for(const selector of ['#clinic-contact','#clinic-booking']){const popover=$(selector);if(popover?.matches?.(':popover-open'))popover.hidePopover();}
+    for(const selector of ['#clinic-contact','#text-size-panel']){const popover=$(selector);if(popover?.matches?.(':popover-open'))popover.hidePopover();}
     calendar();window.scrollTo?.({top:0,behavior:'instant'});
   }
   await loadSchedules(true);

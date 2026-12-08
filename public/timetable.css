@@ -1,23 +1,23 @@
 .schedule-work-dot{display:inline-block;flex:0 0 auto;width:9px;height:9px;border:1px solid var(--doctor-color);border-radius:50%;background:var(--doctor-color)}
 .schedule-work-dot.dot-am{background:linear-gradient(to bottom,var(--doctor-color) 50%,transparent 50%)}
 .schedule-work-dot.dot-pm{background:linear-gradient(to bottom,transparent 50%,var(--doctor-color) 50%)}
-.calendar-work-label{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:10px;white-space:nowrap;line-height:1.5;color:var(--text)}
+.calendar-work-label{display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:calc((10px) * var(--user-font-scale,1));white-space:nowrap;line-height:1.5;color:var(--text)}
 .all-doctor-dots .schedule-work-dot{width:calc(6px + 1pt);height:calc(6px + 1pt)}
 .schedule-calendar-card .calendar .calendar-day-caption.all-doctor-dots{flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:3px;padding-inline:1px}
-.all-doctor-dots .calendar-work-label{display:flex;justify-content:flex-start;width:max-content;max-width:100%;font-size:calc(9px + 1pt);gap:2px}
+.all-doctor-dots .calendar-work-label{display:flex;justify-content:flex-start;width:max-content;max-width:100%;font-size:calc((calc(9px + 1pt)) * var(--user-font-scale,1));gap:2px}
 .all-doctor-dots .calendar-work-label>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.calendar[data-doctor-view=single] .calendar-work-label{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:600;line-height:1.4;white-space:nowrap}
+.calendar[data-doctor-view=single] .calendar-work-label{display:flex;flex-direction:column;gap:4px;font-size:calc((11px) * var(--user-font-scale,1));font-weight:600;line-height:1.4;white-space:nowrap}
 .schedule-work-dot.dot-surgery{background:#fff}
 .schedule-calendar-card .calendar .calendar-week>button[data-day]:not(.closure-band){min-height:54px;padding-bottom:10px}
 .schedule-calendar-card .calendar-outside{min-height:54px}
 .schedule-calendar-card .calendar-week:has(.calendar-holiday-name)>button[data-day]:not(.closure-band),.schedule-calendar-card .calendar-week:has(.calendar-holiday-name)>.calendar-outside{min-height:68px}
 .schedule-calendar-card .calendar .closure-band{position:relative;z-index:3;margin-top:0}
-.schedule-calendar-card .calendar .closure-band[class]{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:3px;width:calc(100% + 12px);max-width:none;margin-inline:-6px;padding:2px 0;height:25px;min-height:25px;border:0;border-radius:0;background:transparent;overflow:visible;font-size:10px;line-height:1.4}
-.closure-badge{display:grid;place-items:center;flex:0 0 16px;width:16px;height:16px;border-radius:50%;background:#e84e63;color:#fff;font-size:9px;font-weight:700;line-height:1}
+.schedule-calendar-card .calendar .closure-band[class]{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:3px;width:calc(100% + 12px);max-width:none;margin-inline:-6px;padding:2px 0;height:25px;min-height:25px;border:0;border-radius:0;background:transparent;overflow:visible;font-size:calc((10px) * var(--user-font-scale,1));line-height:1.4}
+.closure-badge{display:grid;place-items:center;flex:0 0 16px;width:16px;height:16px;border-radius:50%;background:#e84e63;color:#fff;font-size:calc((9px) * var(--user-font-scale,1));font-weight:700;line-height:1}
 .schedule-calendar-notice .notice-closure-badge{display:inline-grid;margin-right:3px;vertical-align:middle}
-.closure-pill{display:flex;align-items:center;justify-content:center;gap:2px;flex:1;min-width:0;padding:2px 4px;border:2px solid #f8dce1;border-radius:999px;background:#fff0f3;color:var(--text);font-size:10px;font-weight:500;line-height:1.4;text-align:center;white-space:nowrap;overflow:hidden}
+.closure-pill{display:flex;align-items:center;justify-content:center;gap:2px;flex:1;min-width:0;padding:2px 4px;border:2px solid #f8dce1;border-radius:999px;background:#fff0f3;color:var(--text);font-size:calc((10px) * var(--user-font-scale,1));font-weight:500;line-height:1.4;text-align:center;white-space:nowrap;overflow:hidden}
 .closure-pill-text{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left;color:var(--text)}
-@media(max-width:360px){.closure-pill{font-size:9px;padding-inline:4px}}
+@media(max-width:360px){.closure-pill{font-size:calc((9px) * var(--user-font-scale,1));padding-inline:4px}}
 .schedule-calendar-card .calendar[data-doctor-view=single] .calendar-week:has(.closure-band):not(:has(.calendar-holiday-name))>button[data-day]:not(.closure-band){min-height:46px;padding-bottom:2px}
 .schedule-calendar-card .calendar[data-doctor-view=single] .calendar-week:has(.closure-band):not(:has(.calendar-holiday-name))>.calendar-outside{min-height:46px}
 .schedule-calendar-card .calendar[data-doctor-view=single] .closure-band[class]{height:22px;min-height:22px;padding-block:0}
@@ -33,28 +33,28 @@
 #monthly-schedule:has(.calendar[data-doctor-view=single]) .calendar-head{min-height:36px;margin-bottom:2px}
 #monthly-schedule:has(.calendar[data-doctor-view=single]) .calendar-scroll-controls{padding-block:0}
 #monthly-schedule:has(.calendar[data-doctor-view=single]) .calendar-weekdays{padding-top:2px;padding-bottom:4px}
-.schedule-calendar-card .calendar .calendar-holiday-name{font-size:8px;padding:1px 3px;line-height:1.1;max-width:100%;z-index:4}
+.schedule-calendar-card .calendar .calendar-holiday-name{font-size:calc((8px) * var(--user-font-scale,1));padding:1px 3px;line-height:1.1;max-width:100%;z-index:4}
 .doctor-timetables{margin-top:22px}
-.timetable-heading{margin:0 0 8px;text-align:left;font-size:20px;line-height:1.5;font-weight:700;color:var(--text)}
+.timetable-heading{margin:0 0 8px;text-align:left;font-size:calc((20px) * var(--user-font-scale,1));line-height:1.5;font-weight:700;color:var(--text)}
 .timetable-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .timetable-header .timetable-heading{margin-bottom:0}
-.timetable-show-all{flex:0 0 auto;border:1px solid #d8dce2;border-radius:999px;background:#fff;color:var(--text);padding:6px 12px;font-size:13px;line-height:1.5}
+.timetable-show-all{flex:0 0 auto;border:1px solid #d8dce2;border-radius:999px;background:#fff;color:var(--text);padding:6px 12px;font-size:calc((13px) * var(--user-font-scale,1));line-height:1.5}
 .schedule-hours-section{margin-top:20px}
 .schedule-hours-section .schedule-hours-panel{margin-top:12px}
 .doctor-timetable{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;align-items:center;margin-top:12px;padding:18px 16px 18px 12px;border:1px solid #eef0f5;border-radius:20px;background:#fff;box-shadow:0 4px 16px #152b4d12}
 .timetable-doctor{display:grid;gap:8px;justify-items:center;text-align:center}
 .timetable-doctor img{width:56px;height:56px;object-fit:cover;border:1px solid var(--doctor-color);border-radius:50%;background:#f5f7fa}
-.timetable-doctor small{font-size:11px;color:#78818c}.timetable-doctor h3{margin:0;font-size:20px;line-height:1.4;color:var(--text)}
-.timetable-scroll{min-width:0}.doctor-timetable table{border-collapse:collapse;width:100%;min-width:0;text-align:center;table-layout:fixed;font-size:14px}
+.timetable-doctor small{font-size:calc((11px) * var(--user-font-scale,1));color:#78818c}.timetable-doctor h3{margin:0;font-size:calc((20px) * var(--user-font-scale,1));line-height:1.4;color:var(--text)}
+.timetable-scroll{min-width:0}.doctor-timetable table{border-collapse:collapse;width:100%;min-width:0;text-align:center;table-layout:fixed;font-size:calc((14px) * var(--user-font-scale,1))}
 .doctor-timetable th,.doctor-timetable td{color:var(--text);height:38px;padding:4px 0;font-weight:500}.doctor-timetable thead th{color:var(--text)}.doctor-timetable th:first-child{width:34px}
 .doctor-timetable tbody th span{display:inline-block;border:0;border-radius:0;padding:0;white-space:nowrap}
-.timetable-bio-button{margin-top:6px;padding:3px 9px;border:1px solid #d8dce2;border-radius:999px;background:#fff;color:var(--text);font-size:13px;line-height:1.5}
+.timetable-bio-button{margin-top:6px;padding:3px 9px;border:1px solid #d8dce2;border-radius:999px;background:#fff;color:var(--text);font-size:calc((13px) * var(--user-font-scale,1));line-height:1.5}
 .doctor-timetable tbody tr:first-child>*{border-bottom:1px solid #d9dfea}
-.doctor-timetable .schedule-work-dot{width:8px;height:8px}.timetable-no-work{color:var(--text);font-size:13px}
-.timetable-end-time{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap}
-.doctor-timetable .timetable-surgery{display:inline-flex;align-items:center;justify-content:center;padding:2px 4px;border:1px solid var(--doctor-color);border-radius:4px;background:#fff;font-size:10px;font-weight:400;line-height:1.2;color:var(--doctor-color);white-space:nowrap}
+.doctor-timetable .schedule-work-dot{width:8px;height:8px}.timetable-no-work{color:var(--text);font-size:calc((13px) * var(--user-font-scale,1))}
+.timetable-end-time{font-size:calc((14px) * var(--user-font-scale,1));font-weight:600;color:var(--text);white-space:nowrap}
+.doctor-timetable .timetable-surgery{display:inline-flex;align-items:center;justify-content:center;padding:2px 4px;border:1px solid var(--doctor-color);border-radius:4px;background:#fff;font-size:calc((10px) * var(--user-font-scale,1));font-weight:400;line-height:1.2;color:var(--doctor-color);white-space:nowrap}
 .schedule-view .period-tag.afternoon-tag{border-color:#87ba9c;color:#258154}
-.timetable-weeks,.timetable-notice{font-size:14px;color:#7b808b;margin:8px 0 0;line-height:1.6;text-align:right}
+.timetable-weeks,.timetable-notice{font-size:calc((14px) * var(--user-font-scale,1));color:#7b808b;margin:8px 0 0;line-height:1.6;text-align:right}
 .timetable-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 @media(max-width:360px){.doctor-timetable{padding-left:10px;padding-right:12px}}
-@media(max-width:390px){.doctor-timetable{grid-template-columns:60px minmax(0,1fr);gap:6px}.timetable-doctor img{width:46px;height:46px}.timetable-doctor h3{font-size:18px}.doctor-timetable th:first-child{width:32px}.doctor-timetable table{font-size:13px}.doctor-timetable .timetable-end-time{font-size:13px}.doctor-timetable .timetable-surgery{font-size:9px;padding:2px 3px}.calendar-work-label{gap:2px;font-size:9px}.schedule-work-dot{width:8px;height:8px}}
+@media(max-width:390px){.doctor-timetable{grid-template-columns:60px minmax(0,1fr);gap:6px}.timetable-doctor img{width:46px;height:46px}.timetable-doctor h3{font-size:calc((18px) * var(--user-font-scale,1))}.doctor-timetable th:first-child{width:32px}.doctor-timetable table{font-size:calc((13px) * var(--user-font-scale,1))}.doctor-timetable .timetable-end-time{font-size:calc((13px) * var(--user-font-scale,1))}.doctor-timetable .timetable-surgery{font-size:calc((9px) * var(--user-font-scale,1));padding:2px 3px}.calendar-work-label{gap:2px;font-size:calc((9px) * var(--user-font-scale,1))}.schedule-work-dot{width:8px;height:8px}}

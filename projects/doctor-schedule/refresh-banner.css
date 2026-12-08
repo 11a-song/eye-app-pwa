@@ -1,5 +1,5 @@
 html{overscroll-behavior-y:none}
-.pull-refresh{display:flex;align-items:center;justify-content:center;gap:8px;height:var(--pull-height,0px);overflow:hidden;font-size:13px;color:#57728f;transition:height .2s ease}
-.pull-refresh[data-state=pulling],.pull-refresh[data-state=ready]{transition:none}.pull-refresh-icon{font-size:23px;color:#2d83f5;line-height:1}.pull-refresh[data-state=ready] .pull-refresh-icon{transform:rotate(180deg)}
+.pull-refresh{display:flex;align-items:center;justify-content:center;gap:8px;height:var(--pull-height,0px);overflow:hidden;font-size:calc((13px) * var(--user-font-scale,1));color:#57728f;transition:height .2s ease}
+.pull-refresh[data-state=pulling],.pull-refresh[data-state=ready]{transition:none}.pull-refresh-icon{font-size:calc((23px) * var(--user-font-scale,1));color:#2d83f5;line-height:1}.pull-refresh[data-state=ready] .pull-refresh-icon{transform:rotate(180deg)}
 .pull-refresh[data-state=loading] .pull-refresh-icon{animation:refresh-spin .8s linear infinite}@keyframes refresh-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.pull-refresh{transition:none}.pull-refresh[data-state=loading] .pull-refresh-icon{animation:none}}

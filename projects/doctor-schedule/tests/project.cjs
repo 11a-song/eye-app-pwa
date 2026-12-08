@@ -23,6 +23,9 @@ assert.ok(!read('app.js').includes('ClinicPullRefresh?.init'),'pull-to-refresh i
 assert.match(read('index.html'),/data-logo-refresh/,'header logo is a refresh control');
 assert.match(read('index.html'),/class="schedule-header-theme" data-toggle-theme/,'theme control is in the header');
 assert.ok(!node('#main').innerHTML.includes('data-toggle-theme'),'footer has no theme control');
+assert.match(read('index.html'),/class="schedule-header-contact" popovertarget="clinic-contact"/,'header has one combined booking/contact icon');
+assert.ok(!read('index.html').includes('id="clinic-booking"'),'separate booking popup is removed');
+assert.ok(read('index.html').indexOf('contact-phone')<read('index.html').indexOf('contact-kakao')&&read('index.html').indexOf('contact-kakao')<read('index.html').indexOf('contact-naver'),'combined menu order is phone, Kakao, Naver booking');
 assert.match(read('index.html'),/noscript><style>\.app-launch-screen\{display:none\}/,'disabled JavaScript cannot leave the launch overlay stuck');
 assert.match(read('index.html'),/animation:launch-fallback 0s 8s forwards/,'script loading failure cannot leave the launch overlay indefinitely');
 const flush=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediate(resolve));};

@@ -2,21 +2,21 @@
 :root{color-scheme:only light}
 .today-clinic{padding:48px 0 40px;border-bottom:0}
 .clinic-day-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:20px;padding:4px;border:0;border-radius:8px;background:#f2f3f6}
-.clinic-day-tabs button{min-height:36px;padding:7px 8px;border:0;border-radius:6px;background:#f2f3f6;color:#404348;font-size:calc(18px - 2pt);font-weight:500;line-height:1.4}
+.clinic-day-tabs button{min-height:36px;padding:7px 8px;border:0;border-radius:6px;background:#f2f3f6;color:#404348;font-size:calc((calc(18px - 2pt)) * var(--user-font-scale,1));font-weight:500;line-height:1.4}
 .clinic-day-tabs button[aria-selected=true]{background:#2b55ed;color:#fff;font-weight:600}
 .monthly-clinic-tabs{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}
 .doctor-bio-timetable{margin:20px 0 24px}
 #doctor-bio .doctor-timetable{display:block;margin-top:8px;padding:10px 0;border:0;background:transparent;box-shadow:none}
 #doctor-bio .timetable-doctor{display:none}
 #doctor-bio .timetable-header{margin-bottom:8px}
-#doctor-bio .timetable-heading{display:block;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:var(--text);font-size:14px;font-weight:700;line-height:1.5;text-align:left}
+#doctor-bio .timetable-heading{display:block;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:var(--text);font-size:calc((14px) * var(--user-font-scale,1));font-weight:700;line-height:1.5;text-align:left}
 .today-clinic-heading{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:18px;text-align:center}
-.today-clinic h2{display:block;flex:0 0 auto;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:#2b55ed;font-size:18px;font-weight:700;line-height:1.5}
+.today-clinic h2{display:block;flex:0 0 auto;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:#2b55ed;font-size:calc((18px) * var(--user-font-scale,1));font-weight:700;line-height:1.5}
 .today-clinic-date-copy{min-width:0}
-#today-clinic-hours{min-height:27px;margin:3px 0 0;font-size:calc(12px + 2pt);font-weight:400;line-height:1.5;color:var(--muted)}
-#today-clinic-hours[data-sunday-closed=true]{font-size:18px;color:#eb384f}
-@media(max-width:360px){.today-clinic-heading{gap:8px}.today-clinic h2{font-size:16px}}
-#today-clinic-date{min-width:0;margin:0;color:var(--text);font-size:clamp(18px,4.8vw,24px);font-weight:700;line-height:1.5;letter-spacing:-.6px;white-space:nowrap}
+#today-clinic-hours{min-height:27px;margin:3px 0 0;font-size:calc((calc(12px + 2pt)) * var(--user-font-scale,1));font-weight:400;line-height:1.5;color:var(--muted)}
+#today-clinic-hours[data-sunday-closed=true]{font-size:calc((18px) * var(--user-font-scale,1));color:#eb384f}
+@media(max-width:360px){.today-clinic-heading{gap:8px}.today-clinic h2{font-size:calc((16px) * var(--user-font-scale,1))}}
+#today-clinic-date{min-width:0;margin:0;color:var(--text);font-size:calc((clamp(18px,4.8vw,24px)) * var(--user-font-scale,1));font-weight:700;line-height:1.5;letter-spacing:-.6px;white-space:nowrap}
 #today-clinic-doctors{display:flex;gap:10px;margin-inline:-24px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:0;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:8px 0 18px 24px}
 #today-clinic-doctors>.today-clinic-doctor:first-child{scroll-margin-inline-start:24px}
 @media(max-width:360px){#today-clinic-doctors{margin-inline:-18px;padding-left:18px}#today-clinic-doctors>.today-clinic-doctor:first-child{scroll-margin-inline-start:18px}}
@@ -24,35 +24,35 @@
 #today-clinic-doctors[data-closed-day=true]{visibility:hidden;pointer-events:none}
 .today-clinic-doctor{display:flex;flex:0 0 calc(40% - 8px);min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 4px;border:1px solid #d8dce2;border-radius:12px;background:#fff;box-shadow:0 4px 16px #152b4d12;scroll-snap-align:start;text-align:center}
 .today-clinic-doctor img{width:min(68px,100%);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;border:1px solid var(--doctor-color);background:#fff}
-.today-clinic-doctor strong{display:block;font-size:18px;line-height:1.5}
-.today-clinic-name small{display:block;font-size:11px;font-weight:400;color:var(--muted);line-height:1.5;white-space:nowrap}
+.today-clinic-doctor strong{display:block;font-size:calc((18px) * var(--user-font-scale,1));line-height:1.5}
+.today-clinic-name small{display:block;font-size:calc((11px) * var(--user-font-scale,1));font-weight:400;color:var(--muted);line-height:1.5;white-space:nowrap}
 .today-clinic-doctor .timetable-bio-button{margin-top:0}
-.today-clinic-doctor span{display:block;font-size:14px;color:var(--text);line-height:1.5;white-space:nowrap;letter-spacing:-.4px}
+.today-clinic-doctor span{display:block;font-size:calc((14px) * var(--user-font-scale,1));color:var(--text);line-height:1.5;white-space:nowrap;letter-spacing:-.4px}
 .today-clinic-doctor .hospital-duty{max-width:100%;white-space:normal;word-break:keep-all}
 html[data-theme=dark] .today-clinic-doctor{background:#1c2839;border-color:#536177}
 .today-clinic-doctor[data-closed=true]{background:#f2f3f6}
 html[data-theme=dark] .today-clinic-doctor[data-closed=true]{background:#303a49}
 .today-clinic-doctor[data-closed=true] .timetable-bio-button,html[data-theme=dark] .today-clinic-doctor[data-closed=true] .timetable-bio-button{background:#fff;color:#30343a}
-.today-clinic-message{margin:0;padding:12px 0;font-size:15px;color:var(--muted)}
+.today-clinic-message{margin:0;padding:12px 0;font-size:calc((15px) * var(--user-font-scale,1));color:var(--muted)}
 .monthly-schedule{margin:16px 0 44px}
-.monthly-schedule>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 4px;border:0;border-bottom:1px solid #c9ced6;border-radius:0;background:transparent;color:var(--text);box-shadow:none;font-size:20px;font-weight:700;line-height:1.5;list-style:none;cursor:pointer}
+.monthly-schedule>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 4px;border:0;border-bottom:1px solid #c9ced6;border-radius:0;background:transparent;color:var(--text);box-shadow:none;font-size:calc((20px) * var(--user-font-scale,1));font-weight:700;line-height:1.5;list-style:none;cursor:pointer}
 .monthly-schedule>summary::-webkit-details-marker{display:none}
 .monthly-schedule-label{display:inline-flex;align-items:center;gap:10px}
 .monthly-schedule-label svg{width:22px;height:22px;flex:0 0 auto;color:#2b55ed}
-.accordion-toggle-mark{display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;border:1px solid #a4adba;border-radius:50%;background:transparent;color:#404348;font-size:20px;font-weight:400;line-height:1}
+.accordion-toggle-mark{display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;border:1px solid #a4adba;border-radius:50%;background:transparent;color:#404348;font-size:calc((20px) * var(--user-font-scale,1));font-weight:400;line-height:1}
 .accordion-toggle-mark::before{content:'+'}
 .monthly-schedule[open]>summary .accordion-toggle-mark::before{content:'−'}
 .monthly-schedule>summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .monthly-schedule-content{padding-bottom:8px}
 #monthly-schedule>summary{min-height:128px;padding:24px;border:0;border-radius:20px;background:#fff;color:var(--text)}
 html[data-theme=dark] #monthly-schedule>summary{background:#1c2839}
-#monthly-schedule .monthly-schedule-label{gap:18px;font-size:22px;line-height:1.5}
+#monthly-schedule .monthly-schedule-label{gap:18px;font-size:calc((22px) * var(--user-font-scale,1));line-height:1.5}
 .clinic-hours-tabbar{padding:4px;border-radius:8px;background:#f2f3f6}
-.schedule-hours-section .clinic-hours-title{display:flex;align-items:center;justify-content:center;gap:10px;min-height:36px;margin:0;padding:7px 8px;border:0;border-radius:6px;background:#2b55ed;color:#fff;font-size:18px;font-weight:600;line-height:1.4;text-align:center}
+.schedule-hours-section .clinic-hours-title{display:flex;align-items:center;justify-content:center;gap:10px;min-height:36px;margin:0;padding:7px 8px;border:0;border-radius:6px;background:#2b55ed;color:#fff;font-size:calc((18px) * var(--user-font-scale,1));font-weight:600;line-height:1.4;text-align:center}
 html[data-theme=dark] .schedule-hours-section .clinic-hours-title{background:#2b55ed;color:#fff}
 .schedule-view .schedule-hours-section .schedule-hours-panel{margin-top:4.2px;padding-top:17.5px}
 .clinic-hours-title svg{flex:0 0 22px;width:22px;height:22px;color:#2b55ed}
-@media(max-width:360px){#monthly-schedule>summary{padding:22px 16px}#monthly-schedule .monthly-schedule-label{gap:14px;font-size:20px}}
+@media(max-width:360px){#monthly-schedule>summary{padding:22px 16px}#monthly-schedule .monthly-schedule-label{gap:14px;font-size:calc((20px) * var(--user-font-scale,1))}}
 html[data-theme=dark] .monthly-schedule>summary{background:transparent;color:var(--text);border-bottom-color:#536177}
 .monthly-schedule[open]>summary{background:transparent;color:var(--text);border-bottom-color:#c9ced6;box-shadow:none}
 .monthly-schedule[open]>summary .monthly-schedule-label svg{color:#2b55ed}
@@ -65,9 +65,9 @@ html[data-theme=dark] .accordion-toggle-mark{color:#c7ced9}
 .schedule-sheet-toggle{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;width:100%;min-width:0;min-height:82px;padding:21px 48px 12px 0;border:0;background:none;color:var(--text);text-align:left}
 .schedule-sheet-toggle:disabled{opacity:1;cursor:default}
 .schedule-sheet-handle{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:38px;height:4px;border-radius:4px;background:#aeb6c2}
-#sheet-prompt{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;width:max-content;max-width:min(448px,calc(100% - 24px));margin:0;padding:5px 10px;border:0;border-radius:999px;background:#30343a;color:#fff;box-shadow:0 4px 18px #152b4d26;font-size:clamp(10px,3.3vw,14px);line-height:1.4;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#sheet-prompt{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;width:max-content;max-width:min(448px,calc(100% - 24px));margin:0;padding:5px 10px;border:0;border-radius:999px;background:#30343a;color:#fff;box-shadow:0 4px 18px #152b4d26;font-size:calc((clamp(10px,3.3vw,14px)) * var(--user-font-scale,1));line-height:1.4;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .schedule-bottom-sheet[data-expanded=false] .schedule-sheet-toggle{padding-inline:0;align-items:center}
-.schedule-sheet-toggle strong{font-size:22px;line-height:1.4;font-weight:700;letter-spacing:-.5px}
+.schedule-sheet-toggle strong{font-size:calc((22px) * var(--user-font-scale,1));line-height:1.4;font-weight:700;letter-spacing:-.5px}
 .schedule-sheet-close{position:absolute;right:18px;top:50%;transform:translateY(-50%);z-index:1;display:grid;place-items:center;border:1px solid #a4adba;border-radius:50%;background:transparent;color:var(--text);width:36px;height:36px;padding:7px}
 .schedule-sheet-close svg{width:20px;height:20px;stroke-width:2}
 .schedule-view .schedule-bottom-sheet{transform:translate(-50%,var(--sheet-drag,0px));transition:transform .2s ease}
@@ -79,13 +79,13 @@ html[data-theme=dark] .accordion-toggle-mark{color:#c7ced9}
 .schedule-view .schedule-bottom-sheet .schedule-entry+.schedule-entry{border-top:1px solid #dde4ed;margin-top:0}
 .schedule-bottom-sheet .schedule-portrait{position:absolute;left:0;top:50%;transform:translateY(-50%);width:56px;height:56px;margin:0;border:1px solid #9299a4;background:#fff}
 .schedule-view .schedule-bottom-sheet .schedule-doctor{gap:6px;color:var(--text)}
-.schedule-bottom-sheet .schedule-doctor>strong{font-size:18px;font-weight:700;line-height:1.5}
-.schedule-bottom-sheet .schedule-doctor .doctor-title{font-size:12px;font-weight:400}
-.schedule-view .schedule-bottom-sheet .schedule-time{font-size:16px}
-.schedule-view .schedule-bottom-sheet .schedule-time>span{font-size:12px}
+.schedule-bottom-sheet .schedule-doctor>strong{font-size:calc((18px) * var(--user-font-scale,1));font-weight:700;line-height:1.5}
+.schedule-bottom-sheet .schedule-doctor .doctor-title{font-size:calc((12px) * var(--user-font-scale,1));font-weight:400}
+.schedule-view .schedule-bottom-sheet .schedule-time{font-size:calc((16px) * var(--user-font-scale,1))}
+.schedule-view .schedule-bottom-sheet .schedule-time>span{font-size:calc((12px) * var(--user-font-scale,1))}
 .schedule-view .schedule-bottom-sheet .schedule-entry .schedule-time>.schedule-time-label{display:inline-block;padding:0;border:0;border-radius:0;font-weight:500;color:#9299a4;line-height:1.4;white-space:nowrap}
 .schedule-view .schedule-bottom-sheet .schedule-time strong{font-weight:400}
-.schedule-view .schedule-bottom-sheet .period-tag{font-size:11px}
+.schedule-view .schedule-bottom-sheet .period-tag{font-size:calc((11px) * var(--user-font-scale,1))}
 .schedule-view .schedule-bottom-sheet .schedule-time,.schedule-view .schedule-bottom-sheet .schedule-time strong,.schedule-view .schedule-bottom-sheet .schedule-entry .schedule-time>span,.schedule-view .schedule-bottom-sheet .schedule-entry .doctor-title{color:var(--text)}
 .schedule-view .schedule-bottom-sheet .schedule-entry .closure-time,.schedule-view .schedule-bottom-sheet .schedule-entry .closure-time strong{color:var(--text)}
 .schedule-view .schedule-bottom-sheet .schedule-entry .closure-time>span{color:#eb384f}
@@ -98,10 +98,10 @@ html[data-theme=dark] .accordion-toggle-mark{color:#c7ced9}
 .schedule-view .schedule-bottom-sheet .schedule-time{margin-top:4px;line-height:1.5}
 .schedule-bottom-sheet .empty,.schedule-bottom-sheet .empty p,.schedule-bottom-sheet .empty svg{color:var(--text)}
 .schedule-bottom-sheet .empty h2{color:var(--text)}
-.schedule-bottom-sheet .holiday-notice{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px;padding:10px 12px;border-radius:12px;background:#e85a6d;color:#fff;font-size:14px;line-height:1.6}
+.schedule-bottom-sheet .holiday-notice{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px;padding:10px 12px;border-radius:12px;background:#e85a6d;color:#fff;font-size:calc((14px) * var(--user-font-scale,1));line-height:1.6}
 .schedule-bottom-sheet .holiday-notice strong{font-weight:700}
 @media(prefers-reduced-motion:reduce){.schedule-sheet-body,.schedule-view .schedule-bottom-sheet{transition:none}}
-@media(max-width:360px){.schedule-sheet-body{padding-inline:16px}.schedule-sheet-toggle strong{font-size:22px}}
+@media(max-width:360px){.schedule-sheet-body{padding-inline:16px}.schedule-sheet-toggle strong{font-size:calc((22px) * var(--user-font-scale,1))}}
 .schedule-sheet-backdrop{position:fixed;inset:0;z-index:30;background:rgba(10,18,32,.44);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility .25s ease}
 .schedule-view:has(.schedule-bottom-sheet[data-expanded=true]) .schedule-sheet-backdrop{opacity:1;visibility:visible}
 @media(prefers-reduced-motion:reduce){.schedule-sheet-backdrop{transition:none}}
@@ -110,15 +110,26 @@ html[data-theme=dark] .accordion-toggle-mark{color:#c7ced9}
 .app-shell:has(.schedule-view){background:#fff;isolation:isolate;padding-top:calc(60px + env(safe-area-inset-top))}
 .schedule-brand-header{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;width:min(100%,480px);height:calc(60px + env(safe-area-inset-top));padding:calc(12px + env(safe-area-inset-top)) 24px 12px;background:#fff;color:var(--text)}
 .schedule-brand-header img{display:block;width:160px;height:36px;object-fit:contain;object-position:left center;filter:none}
-.schedule-brand-header h1{margin:0;white-space:nowrap;font-size:16px;font-weight:400;line-height:36px}
+.schedule-brand-header h1{margin:0;white-space:nowrap;font-size:calc((16px) * var(--user-font-scale,1));font-weight:400;line-height:36px}
 .schedule-view{position:relative;z-index:auto;margin-top:0;border-radius:0;background:#fff;min-height:calc(100dvh - 60px - env(safe-area-inset-top))}
 html,body,.app-shell:has(.schedule-view),.schedule-view,.schedule-brand-header{background:#fff}
 .schedule-footer{position:relative;z-index:1;background:#fff}
-@media(max-width:360px){.schedule-brand-header{padding-inline:18px}.schedule-brand-header img{width:145px}.schedule-brand-header h1{font-size:16px}}
+@media(max-width:360px){.schedule-brand-header{padding-inline:18px}.schedule-brand-header img{width:145px}.schedule-brand-header h1{font-size:calc((16px) * var(--user-font-scale,1))}}
 .schedule-header-actions{display:flex;align-items:center;gap:8px}
 .schedule-brand-header{gap:8px}
 .schedule-logo-refresh{display:block;flex:0 1 auto;min-width:0;padding:0;border:0;background:transparent}
 .schedule-logo-refresh img{width:min(160px,40vw)}
+.schedule-logo-refresh img{max-width:100%}
+.schedule-logo-refresh{flex:1 1 auto}
+.schedule-brand-header .schedule-header-actions>.schedule-header-text-size{width:36px;min-width:36px;padding:6px;background:transparent;border:0;color:#9299a4}
+.schedule-header-text-size svg{width:23px;height:23px;stroke-width:1.5}
+.schedule-brand-header .schedule-header-actions>.schedule-header-contact{width:auto;min-height:36px;padding:6px 12px;border:1px solid #d8deea;border-radius:999px;background:#fff;color:#404348;white-space:nowrap}
+html[data-theme=dark] .schedule-brand-header .schedule-header-actions>.schedule-header-contact{background:#1c2839;border-color:#536177;color:var(--text)}
+.text-size-popover{width:min(300px,calc(100% - 32px))}
+.text-size-controls{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.text-size-controls button{min-width:64px;min-height:44px;border:1px solid #d4d8df;border-radius:10px;background:#f2f3f6;color:#30343a;font-size:calc((18px) * var(--user-font-scale,1))}
+.text-size-controls button:disabled{opacity:.4;cursor:default}
+#text-size-value{font-size:calc((18px) * var(--user-font-scale,1));font-weight:600;font-variant-numeric:tabular-nums}
 .schedule-header-actions{flex:0 0 auto;gap:6px}
 .schedule-brand-header .schedule-header-actions>button{padding-inline:8px}
 .schedule-header-actions>.schedule-header-theme{width:36px;min-width:36px;padding:6px;border:0;background:transparent}
@@ -126,24 +137,24 @@ html,body,.app-shell:has(.schedule-view),.schedule-view,.schedule-brand-header{b
 .schedule-brand-header .schedule-header-actions>.schedule-header-theme{background:transparent;border:0;color:#9299a4}
 .schedule-header-theme svg{fill:none;stroke:currentColor;stroke-width:1.5}
 html,body{overscroll-behavior-y:none}
-.schedule-header-actions>a,.schedule-header-actions>button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:5px 12px;border:1px solid #d8deea;border-radius:999px;background:#fff;color:var(--text);font-size:14px;line-height:1.4}
+.schedule-header-actions>a,.schedule-header-actions>button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:5px 12px;border:1px solid #d8deea;border-radius:999px;background:#fff;color:var(--text);font-size:calc((14px) * var(--user-font-scale,1));line-height:1.4}
 .clinic-contact-popover{position:fixed;inset:76px 16px auto;width:min(320px,calc(100% - 32px));margin-inline:auto;padding:20px;border:1px solid #e2e7ef;border-radius:20px;background:#fff;color:var(--text);box-shadow:0 12px 40px #0b173830}
 .clinic-contact-popover::backdrop{background:#0b173830}
 .clinic-contact-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.clinic-contact-heading h2{margin:0;font-size:20px}.clinic-contact-heading button{width:32px;height:32px;border:0;border-radius:50%;background:#f0f4fe;color:var(--text);font-size:24px;line-height:1}
+.clinic-contact-heading h2{margin:0;font-size:calc((20px) * var(--user-font-scale,1))}.clinic-contact-heading button{width:32px;height:32px;border:0;border-radius:50%;background:#f0f4fe;color:var(--text);font-size:calc((24px) * var(--user-font-scale,1));line-height:1}
 .clinic-contact-button{display:flex;align-items:center;gap:12px;min-height:84px;margin-top:12px;padding:16px;border:1px solid transparent;border-radius:16px;transition:transform .15s ease,filter .15s ease;box-shadow:0 4px 10px #142e5410}
 .clinic-contact-button.contact-phone{background:#2b55ed;color:#fff}
 .clinic-contact-button.contact-kakao{background:#fee500;color:#30343a;border-color:#ead200}
 .clinic-contact-button.contact-naver{background:#03a94d;color:#fff}
-.contact-naver-icon{font-size:26px;font-weight:900}
-.clinic-booking-description{margin:0 0 16px;color:#68778d;font-size:14px;line-height:1.7}
+.contact-naver-icon{font-size:calc((26px) * var(--user-font-scale,1));font-weight:900}
+.clinic-booking-description{margin:0 0 16px;color:#68778d;font-size:calc((14px) * var(--user-font-scale,1));line-height:1.7}
 .contact-channel-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:#ffffff26}
 .contact-kakao .contact-channel-icon{background:#30261b12}
 .contact-channel-icon svg{width:25px;height:25px;stroke-width:1.8}
 .contact-button-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
-.contact-button-copy strong{font-size:17px;font-weight:700;line-height:1.4}
-.contact-button-copy small{font-size:12px;font-weight:400;line-height:1.5;opacity:.85}
-.contact-button-arrow{font-size:23px;line-height:1}
+.contact-button-copy strong{font-size:calc((17px) * var(--user-font-scale,1));font-weight:700;line-height:1.4}
+.contact-button-copy small{font-size:calc((12px) * var(--user-font-scale,1));font-weight:400;line-height:1.5;opacity:.85}
+.contact-button-arrow{font-size:calc((23px) * var(--user-font-scale,1));line-height:1}
 .clinic-contact-button:hover{filter:brightness(.96)}
 .clinic-contact-button:active{transform:scale(.98)}
 @media(prefers-reduced-motion:reduce){.clinic-contact-button{transition:none}}
@@ -152,30 +163,30 @@ html,body{overscroll-behavior-y:none}
 .doctor-bio-dialog>.schedule-sheet-close{position:absolute;top:18px;right:18px;transform:none}
 .doctor-bio-heading{display:flex;flex-direction:column;align-items:center;gap:12px;padding-right:0;margin-bottom:24px;text-align:center}
 .doctor-bio-heading img{width:108px;height:108px;flex:0 0 auto;object-fit:cover;border-radius:50%;border:1px solid #e3e8ef;background:#f0f4fe}
-.doctor-bio-heading span{font-size:13px;color:#78818c}
-.doctor-bio-heading h2{margin:4px 0 0;font-size:24px;line-height:1.4;font-weight:700}
+.doctor-bio-heading span{font-size:calc((13px) * var(--user-font-scale,1));color:#78818c}
+.doctor-bio-heading h2{margin:4px 0 0;font-size:calc((24px) * var(--user-font-scale,1));line-height:1.4;font-weight:700}
 .doctor-bio-heading>div{width:100%;min-width:0;text-align:center}
 .doctor-bio-specialties{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:8px}
-.doctor-bio-heading .doctor-specialty{display:inline-block;max-width:100%;padding:2px 8px;border:1px solid #d4d8df;border-radius:999px;background:#fff;color:#2b55ed;font-size:12px;font-weight:400;line-height:1.5}
-.doctor-bio-career h3{margin:0 0 12px;font-size:18px}
-.doctor-bio-career ul{margin:0;padding-left:19px;font-size:16px;line-height:1.8}
+.doctor-bio-heading .doctor-specialty{display:inline-block;max-width:100%;padding:2px 8px;border:1px solid #d4d8df;border-radius:999px;background:#fff;color:#2b55ed;font-size:calc((12px) * var(--user-font-scale,1));font-weight:400;line-height:1.5}
+.doctor-bio-career h3{margin:0 0 12px;font-size:calc((18px) * var(--user-font-scale,1))}
+.doctor-bio-career ul{margin:0;padding-left:19px;font-size:calc((16px) * var(--user-font-scale,1));line-height:1.8}
 .doctor-bio-career li+li{margin-top:7px}
 .doctor-bio-activities{margin-top:24px}
-.doctor-bio-empty{font-size:15px;color:#78818c}
-@media(max-width:360px){.doctor-bio-dialog{padding:24px 18px}.doctor-bio-heading{gap:12px}.doctor-bio-heading img{width:92px;height:92px;flex-basis:auto}.doctor-bio-heading h2{font-size:21px}}
+.doctor-bio-empty{font-size:calc((15px) * var(--user-font-scale,1));color:#78818c}
+@media(max-width:360px){.doctor-bio-dialog{padding:24px 18px}.doctor-bio-heading{gap:12px}.doctor-bio-heading img{width:92px;height:92px;flex-basis:auto}.doctor-bio-heading h2{font-size:calc((21px) * var(--user-font-scale,1))}}
 .schedule-install-footer{display:grid;grid-template-columns:1fr;gap:12px;margin-top:56px;padding-top:20px;border-top:1px solid #e4e8ef;text-align:center}
 .schedule-hours-section .schedule-hours-panel{padding-inline:26px;background:#fff}
 @media(max-width:360px){.schedule-hours-section .schedule-hours-panel{padding-inline:22px}}
 .schedule-install-footer:has(.schedule-install-button[hidden]){grid-template-columns:1fr}
-.schedule-theme-toggle{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:12px;border:1px solid #d4d8df;border-radius:999px;background:#fff;color:var(--text);font-size:16px;font-weight:600}
+.schedule-theme-toggle{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:12px;border:1px solid #d4d8df;border-radius:999px;background:#fff;color:var(--text);font-size:calc((16px) * var(--user-font-scale,1));font-weight:600}
 .schedule-theme-toggle svg{width:20px;height:20px}
-.schedule-install-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:12px 18px;border:0;border-radius:0;background:transparent;color:#2b55ed;font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.schedule-install-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:12px 18px;border:0;border-radius:0;background:transparent;color:#2b55ed;font-size:calc((16px) * var(--user-font-scale,1));font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .schedule-install-button svg{width:21px;height:21px}
 .schedule-install-button:disabled{opacity:.6}
 .app-install-dialog{padding-top:26px;padding-right:58px}
-.app-install-dialog h2{margin:0 0 16px;font-size:22px}
-.app-install-dialog p{margin:0;font-size:16px;line-height:1.8}
-.app-install-chrome{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 18px;padding:12px 16px;border-radius:12px;background:#2b55ed;color:#fff;font-size:17px;font-weight:600;text-decoration:none}
+.app-install-dialog h2{margin:0 0 16px;font-size:calc((22px) * var(--user-font-scale,1))}
+.app-install-dialog p{margin:0;font-size:calc((16px) * var(--user-font-scale,1));line-height:1.8}
+.app-install-chrome{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 18px;padding:12px 16px;border-radius:12px;background:#2b55ed;color:#fff;font-size:calc((17px) * var(--user-font-scale,1));font-weight:600;text-decoration:none}
 .app-install-chrome:focus-visible{outline:3px solid #829dff;outline-offset:3px}
 
 html[data-theme=dark]{color-scheme:dark;--text:#e5ebf5;--muted:#a4afc0;--line:#354154;background:#101722}
