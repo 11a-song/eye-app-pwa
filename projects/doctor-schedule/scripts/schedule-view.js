@@ -121,7 +121,7 @@ function renderScheduleDetail() {
     const work = window.ClinicSchedule.workHours(entry,date,scheduleData.clinicHours);
     const slots=window.ClinicSchedule.slots(entry),mixedSurgery=slots.am==='surgery'&&work.label==='오후';
     return `<article class="schedule-entry">${heading(doctorById(entry.doctorId),false,work.label,mixedSurgery)}<p class="schedule-time"><span class="schedule-time-label">${work.label==='수술'?'수술시간':'진료시간'}</span> <strong>${work.hours.split(' ~ ').map(formatClinicTime).join(' ~ ')}</strong></p></article>`;
-  }).join('') + (day.closures.length?'<section class="schedule-closed-section" aria-label="휴진 일정">'+day.closures.map(closure => `<article class="schedule-entry schedule-entry-closed">${heading(doctorById(closure.doctorId),true,'휴진')}<p class="schedule-time closure-time"><span>| 휴진일 |</span> <strong>${formatClosureDates(closure)}</strong></p></article>`).join('')+'</section>':'');
+  }).join('') + (day.closures.length?'<section class="schedule-closed-section" aria-label="휴진 일정">'+day.closures.map(closure => `<article class="schedule-entry schedule-entry-closed">${heading(doctorById(closure.doctorId),true,'휴진')}<p class="schedule-time closure-time"><strong>${formatClosureDates(closure)}</strong></p></article>`).join('')+'</section>':'');
   const holiday = window.holidayData?.dates?.[date];
   if (holiday) detail.innerHTML = `<p class="holiday-notice"><strong>${escapeHtml(holiday)}</strong><span>${holiday.includes('대체공휴일')?'정상진료 오전 8:30 ~ 오후 7:00':'오전진료 오전 8:30 ~ 오후 1:00'}</span></p>` + detail.innerHTML;
   if (!day.closures.length && !day.entries.length) detail.innerHTML += `<div class="empty"><p>${!scheduleData.doctors.length?'등록된 원장 정보가 없습니다.':'등록된 일정이 없습니다.'}</p></div>`;
